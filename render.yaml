@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: taalim-smart-ai
+    runtime: static
+    buildCommand: ""
+    staticPublishPath: ./site
+    routes:
+      - type: rewrite
+        source: /dashboard
+        destination: /Taalim_Smart_AI_Connected.html
+      - type: rewrite
+        source: /public
+        destination: /Taalim_Smart_AI_Public.html
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
