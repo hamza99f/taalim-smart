@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taalim Smart AI — Demo v2</title>
+<style>
+:root{--navy:#101b35;--blue:#4766e8;--violet:#7958d8;--bg:#f4f6fb;--ink:#18233d;--muted:#71809b;--line:#e6eaf2;--green:#16865b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+header{background:linear-gradient(120deg,#101b35,#293d78 65%,#6653b8);color:white;padding:26px max(5vw,20px) 32px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:15px;max-width:1120px;margin:auto}.brand{font-weight:800;font-size:20px;letter-spacing:.2px}.brand span{color:#aebcff}
+.hero{max-width:1120px;margin:30px auto 0;display:grid;grid-template-columns:1.3fr .7fr;gap:25px;align-items:center}.hero h1{font-size:clamp(28px,4vw,44px);line-height:1.3;margin:0 0 12px}.hero p{color:#dbe3ff;line-height:1.9;margin:0;max-width:650px}.tag{display:inline-block;background:#ffffff1c;border:1px solid #ffffff38;padding:7px 12px;border-radius:30px;font-size:12px;margin-bottom:14px}.hero-card{background:#ffffff14;border:1px solid #ffffff38;border-radius:18px;padding:18px}.hero-card strong{font-size:27px;display:block}.hero-card small{color:#dbe3ff;line-height:1.8}
+main{max-width:1120px;margin:26px auto;padding:0 18px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.tab,button{border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer}.tab{background:white;color:var(--muted);border:1px solid var(--line)}.tab.active{background:var(--navy);color:white}.layout{display:grid;grid-template-columns:1fr 1fr;gap:18px}.card{background:white;border:1px solid var(--line);border-radius:17px;padding:22px;box-shadow:0 5px 20px #17264b08}.card h2{font-size:19px;margin:0 0 6px}.sub{color:var(--muted);font-size:13px;line-height:1.7;margin:0 0 18px}
+label{display:block;font-size:13px;font-weight:700;margin:13px 0 7px}input,select,textarea{width:100%;padding:12px;border:1px solid #dce2ed;border-radius:10px;font:inherit;background:#fff;color:var(--ink)}input:focus,select:focus{outline:2px solid #cbd5ff;border-color:var(--blue)}
+.primary{background:linear-gradient(110deg,var(--blue),var(--violet));color:white;width:100%;margin-top:17px}.secondary{background:#edf1ff;color:#354db7}.ghost{background:#f2f4f8;color:#34415d}.note{font-size:12px;color:var(--muted);line-height:1.7;margin-top:12px}.success{display:none;background:#e9f8f0;color:#126743;padding:12px;border-radius:10px;margin-top:12px;font-size:13px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}.metric{background:white;border:1px solid var(--line);border-radius:14px;padding:16px}.metric b{font-size:25px;display:block;margin-bottom:5px}.metric span{font-size:12px;color:var(--muted)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.toolbar input{max-width:260px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px;min-width:650px}th,td{text-align:right;padding:12px 10px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:700;background:#fafbfe}td select{min-width:125px;padding:8px}.empty{text-align:center;color:var(--muted);padding:28px}
+.hidden{display:none!important}.pill{font-size:11px;background:#edf1ff;color:#4358b5;border-radius:30px;padding:5px 8px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:28px 15px}
+@media(max-width:760px){.hero,.layout{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}header{padding-top:20px}.hero{margin-top:22px}.card{padding:17px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div class="brand">✦ Taalim <span>Smart AI</span></div><span class="tag">نسخة تجريبية محدثة · v2</span></div>
+ <section class="hero">
+  <div><span class="tag">منصة ذكية للمؤسسات التعليمية</span><h1>حوّل اهتمام الطالب إلى طلب تسجيل.</h1><p>استقبل المهتمين، تعرّف على احتياجاتهم، ونظّم فرص التسجيل في مكان واحد. تجربة بسيطة للطالب ولوحة متابعة واضحة للمؤسسة.</p></div>
+  <div class="hero-card"><strong>كل طلب مهم.</strong><small>ابدأ بجمع بيانات المهتمين بالدورات، تابع من يحتاج إلى اتصال، واكتشف أي الدورات تجذب اهتماماً أكبر.</small></div>
+ </section>
+</header>
+<main>
+ <nav class="tabs"><button class="tab active" id="studentTab" onclick="show('student')">واجهة الطالب</button><button class="tab" id="adminTab" onclick="show('admin')">لوحة المؤسسة</button></nav>
+ <section id="studentView" class="layout">
+  <div class="card">
+   <h2>اكتشف التكوين المناسب لك</h2><p class="sub">أخبرنا بما تبحث عنه، وسيتواصل معك المركز لتقديم التفاصيل. لا يتم تأكيد التسجيل أو المستوى آلياً في هذه النسخة.</p>
+   <form id="leadForm">
+    <label>الاسم الكامل</label><input id="name" required maxlength="80" placeholder="مثال: أمينة العلوي">
+    <label>رقم الهاتف</label><input id="phone" required inputmode="tel" pattern="0[5-7][0-9]{8}" placeholder="06XXXXXXXX">
+    <label>الدورة التي تهمك</label><select id="course"><option>اللغة الإنجليزية</option><option>اللغة الفرنسية</option><option>اللغة الألمانية</option><option>الإعلاميات</option><option>التكوين المهني</option><option>دورة أخرى</option></select>
+    <label>مستواك الحالي</label><select id="level"><option>مبتدئ</option><option>متوسط</option><option>متقدم</option><option>لا أعرف مستواي</option></select>
+    <label>أفضل وقت للتواصل</label><select id="time"><option>الصباح</option><option>بعد الظهر</option><option>المساء</option><option>أي وقت مناسب</option></select>
+    <label style="display:flex;gap:9px;align-items:flex-start;font-weight:400"><input type="checkbox" id="consent" required style="width:auto;margin-top:2px"> أوافق على استخدام بياناتي للتواصل معي بخصوص الدورة التي اخترتها.</label>
+    <button class="primary" type="submit">إرسال طلب معلومات ←</button><div class="success" id="success">وصل طلبك إلى سجل هذه النسخة التجريبية. شكراً لاهتمامك!</div>
+   </form>
+   <p class="note">تنبيه: هذه نسخة محلية للعرض. البيانات تُحفظ في متصفح هذا الجهاز فقط، ولا تُرسل إلى مركز أو إلى الإنترنت.</p>
+  </div>
+  <div class="card">
+   <h2>لماذا هذه التجربة؟</h2><p class="sub">هدفنا مساعدة المركز على عدم ضياع الأشخاص المهتمين بين الرسائل والمكالمات.</p>
+   <div style="display:grid;gap:14px">
+    <div><span class="pill">01 · استقبال</span><h3 style="margin:8px 0 4px;font-size:16px">طلب واضح وسهل</h3><p class="sub">الطالب يختار الدورة ويترك وسيلة التواصل بموافقته.</p></div>
+    <div><span class="pill">02 · تنظيم</span><h3 style="margin:8px 0 4px;font-size:16px">كل المهتمين في سجل واحد</h3><p class="sub">تظهر الطلبات في لوحة المؤسسة ويمكن تغيير حالة المتابعة.</p></div>
+    <div><span class="pill">03 · تحسين</span><h3 style="margin:8px 0 4px;font-size:16px">فهم الطلب</h3><p class="sub">راقب الدورات الأكثر طلباً وطوّر العروض بناءً على البيانات الفعلية.</p></div>
+   </div>
+   <div style="background:#f4f6ff;border-radius:12px;padding:14px;font-size:13px;line-height:1.8">الخطوة القادمة بعد اختبار هذه النسخة: ربطها بقاعدة بيانات آمنة، ثم إضافة مساعد محادثة يعتمد على معلومات المركز الحقيقية.</div>
+  </div>
+ </section>
+ <section id="adminView" class="hidden">
+  <div class="metrics"><div class="metric"><b id="total">0</b><span>إجمالي المهتمين</span></div><div class="metric"><b id="newCount">0</b><span>طلبات جديدة</span></div><div class="metric"><b id="followCount">0</b><span>تحتاج متابعة</span></div><div class="metric"><b id="enrolled">0</b><span>تم التسجيل</span></div><div class="metric"><b id="contacted">0</b><span>تم التواصل</span></div></div>
+  <div class="card"><h2>سجل العملاء المحتملين</h2><p class="sub">هذه البيانات التجريبية محفوظة في هذا المتصفح فقط. لا تضع بيانات حقيقية أو حساسة في النسخة التجريبية.</p>
+   <div class="toolbar"><input id="search" placeholder="ابحث بالاسم أو الهاتف..." oninput="render()"><button class="secondary" onclick="exportCSV()">تصدير CSV</button><button class="ghost" onclick="clearData()">مسح بيانات التجربة</button></div>
+   <div class="tablewrap"><table><thead><tr><th>الاسم</th><th>الهاتف</th><th>الدورة</th><th>المستوى</th><th>وقت التواصل</th><th>الحالة</th><th>التاريخ</th><th>إجراء</th></tr></thead><tbody id="rows"></tbody></table></div>
+   <div class="empty" id="empty">لا توجد طلبات بعد. أرسل طلباً من واجهة الطالب لتظهر هنا.</div>
+  </div>
+ </section>
+</main>
+<footer>Taalim Smart AI · نسخة تجريبية محدثة v2 · البيانات محلية على هذا الجهاز وليست مرتبطة بقاعدة بيانات</footer>
+<script>
+const KEY='taalim_smart_ai_demo_leads_v2';
+let leads=[];try{leads=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){leads=[]}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(leads));render()}catch(e){alert('تعذر حفظ البيانات في هذا المتصفح. صدّر البيانات أو أفرغ مساحة ثم حاول مجدداً.')}}
+function show(which){document.getElementById('studentView').classList.toggle('hidden',which!=='student');document.getElementById('adminView').classList.toggle('hidden',which!=='admin');document.getElementById('studentTab').classList.toggle('active',which==='student');document.getElementById('adminTab').classList.toggle('active',which==='admin');if(which==='admin')render()}
+document.getElementById('leadForm').addEventListener('submit',e=>{e.preventDefault();if(!document.getElementById('consent').checked)return;const lead={id:Date.now(),name:document.getElementById('name').value.trim(),phone:document.getElementById('phone').value.trim(),course:document.getElementById('course').value,level:document.getElementById('level').value,time:document.getElementById('time').value,status:'جديد',date:new Date().toLocaleString('ar-MA')};leads.unshift(lead);save();e.target.reset();document.getElementById('success').style.display='block';setTimeout(()=>document.getElementById('success').style.display='none',5000)});
+function render(){const q=(document.getElementById('search')?.value||'').toLowerCase();const filtered=leads.filter(x=>(x.name+' '+x.phone+' '+x.course).toLowerCase().includes(q));document.getElementById('total').textContent=leads.length;document.getElementById('newCount').textContent=leads.filter(x=>x.status==='جديد').length;document.getElementById('followCount').textContent=leads.filter(x=>x.status==='يحتاج اتصال').length;document.getElementById('enrolled').textContent=leads.filter(x=>x.status==='تم التسجيل').length;document.getElementById('contacted').textContent=leads.filter(x=>x.status==='تم التواصل').length;document.getElementById('empty').style.display=filtered.length?'none':'block';document.getElementById('rows').innerHTML=filtered.map(x=>`<tr><td>${esc(x.name)}</td><td dir="ltr">${esc(x.phone)}</td><td>${esc(x.course)}</td><td>${esc(x.level)}</td><td>${esc(x.time)}</td><td><select onchange="changeStatus(${x.id},this.value)">${['جديد','يحتاج اتصال','تم التواصل','تم التسجيل','غير مهتم'].map(s=>`<option ${x.status===s?'selected':''}>${s}</option>`).join('')}</select></td><td>${esc(x.date)}</td><td><button class="ghost" type="button" onclick="deleteLead(${x.id})">حذف</button></td></tr>`).join('')}
+function changeStatus(id,status){const x=leads.find(a=>a.id===id);if(x){x.status=status;save()}}
+function deleteLead(id){if(!confirm('هل تريد حذف هذا الطلب؟'))return;leads=leads.filter(x=>x.id!==id);save()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function exportCSV(){if(!leads.length){alert('لا توجد بيانات للتصدير بعد.');return}const cols=['name','phone','course','level','time','status','date'];const labels=['الاسم','الهاتف','الدورة','المستوى','وقت التواصل','الحالة','التاريخ'];const csv='\uFEFF'+[labels,...leads.map(x=>cols.map(k=>x[k]))].map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='taalim-smart-leads.csv';a.click();URL.revokeObjectURL(a.href)}
+function clearData(){if(confirm('هل تريد مسح جميع بيانات التجربة من هذا المتصفح؟')){leads=[];save()}}
+render();
+</script>
+</body></html>
