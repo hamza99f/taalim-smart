@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "site/**"
+        - "index.html"
       - ".github/workflows/deploy-pages.yml"
   workflow_dispatch:
 
@@ -31,7 +32,7 @@ jobs:
       - name: Upload website
         uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: .
       - name: Deploy website
         id: deployment
         uses: actions/deploy-pages@v4
