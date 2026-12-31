@@ -199,11 +199,19 @@ jobs:
           ### Files
           - \`taalim-smart-${ANDROID_VERSION_NAME}-debug.apk\` — installable test build (debug key, app id \`com.hamza99f.taalimsmart.debug\`).
           - \`taalim-smart-${ANDROID_VERSION_NAME}.aab\` — Play Store bundle output.
+          - \`taalim-smart-${ANDROID_VERSION_NAME}-release-unsigned-or-signed.apk\` — release APK.
           - \`SHA256SUMS\` — checksums.
+
+          ### Sizes and checksums
+          \`\`\`
+          $(cd dist && ls -l | tail -n +2)
+          $(cat dist/SHA256SUMS)
+          \`\`\`
 
           > If release signing is **false**, the AAB is unsigned and cannot be uploaded to Google Play.
           > Add the four Android signing secrets described in \`docs/play-store/README.md\` and re-run this workflow.
           EOF
+          sed -i 's/^[[:space:]]*//' /tmp/release-notes.md
           gh release create "$TAG" dist/* \
             --title "Taalim Smart Android ${ANDROID_VERSION_NAME} (build ${ANDROID_VERSION_CODE})" \
             --notes-file /tmp/release-notes.md \
