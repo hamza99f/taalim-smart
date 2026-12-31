@@ -85,7 +85,7 @@ if "leadForm" not in public.ids or "sendBtn" not in public.ids:
     raise SystemExit("Public registration form is incomplete")
 
 home = documents["site/index.html"]
-if not any("./Taalim_Smart_AI_Connected.html" in href for href in home.links):
+if not any("Taalim_Smart_AI_Connected.html" in href for href in home.links):
     raise SystemExit("Home page is missing the organization login link")
 if not any("Taalim_Smart_AI_Public.html" in href for href in home.links):
     raise SystemExit("Home page is missing the public registration preview link")
