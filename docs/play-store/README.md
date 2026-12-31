@@ -32,10 +32,15 @@ variables and signing comes only from repository secrets.
 2. Wait for the green build (~6–10 min). It runs the website tests, syncs the web assets, builds
    `assembleDebug`, `assembleRelease` and `bundleRelease`, verifies the APK signature with
    `apksigner`, and publishes a **GitHub Release**.
-3. Download from **Releases**:
-   - `taalim-smart-1.0.0-debug.apk` — installable on any Android 7.0+ phone (app id ends with `.debug`, so it can coexist with a future Play install).
-   - `taalim-smart-1.0.0.aab` — bundle for Play (signed only if the secrets below exist).
+3. Download from **Releases** — latest verified build:
+   <https://github.com/hamza99f/taalim-smart/releases/tag/android-v1.0.0-10>
+   - `taalim-smart-1.0.0-debug.apk` — 4,901,050 bytes, sha256 `4fde18ef…343cd8`, installable on any
+     Android 7.0+ phone (app id ends with `.debug`, so it can coexist with a future Play install).
+   - `taalim-smart-1.0.0-release-unsigned.apk` — 3,867,862 bytes, same sources, release variant.
+   - `taalim-smart-1.0.0.aab` — 3,675,527 bytes, bundle for Play (signed only if the secrets below exist).
    - `SHA256SUMS` — integrity checksums.
+   The release notes also carry the `aapt2 dump badging` facts (package id, target SDK, label,
+   permissions) and the number of bundled web assets, so the package can be audited without downloading it.
 4. Install the APK: `adb install -r taalim-smart-1.0.0-debug.apk`, or open the file on the phone and
    allow "install unknown apps".
 

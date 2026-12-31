@@ -67,3 +67,10 @@ python3 -m http.server 8080 --directory site   # local smoke test of every route
 - “HTTP 200” is not treated as proof of e-mail delivery; only the four states in `docs/EMAIL_DELIVERY.md` count.
 - No live Supabase query, RLS check, Edge Function call or SMTP handshake was executed from this environment.
 - No real mobile device or browser engine was available; responsive behaviour was reviewed in CSS and asserted structurally, not visually.
+
+
+## Phase 6 — Android / Google Play
+
+See [ANDROID_EVIDENCE.md](ANDROID_EVIDENCE.md) for the Android packaging matrix, packaged-app facts,
+defects repaired and the list of owner actions that remain (signing, Play Console upload, live
+device/Supabase verification).

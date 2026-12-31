@@ -65,6 +65,10 @@ python3 -m http.server 8080 --directory site   # local preview at http://localho
 
 The same static client ships as a native Android app — no duplicated code base.
 
+> **Test build:** [latest Android release](https://github.com/hamza99f/taalim-smart/releases/latest) →
+> download `taalim-smart-<version>-debug.apk` and install it (Android 7.0+). Evidence and limits:
+> [docs/ANDROID_EVIDENCE.md](docs/ANDROID_EVIDENCE.md).
+
 | Item | Value |
 | --- | --- |
 | Application ID | `com.hamza99f.taalimsmart` |
