@@ -9,6 +9,7 @@
 
 </head>
 <body data-page="inst">
+<a class="skip-link" href="#main" data-i18n="a11y.skip"></a>
 <header class="site-header">
  <div class="container nav">
   <a class="brand" href="index.html"><span class="logo">✦</span><span>Taalim Smart<small data-i18n="brand.sub"></small></span></a>
@@ -44,7 +45,7 @@
    <a href="dashboard.html" data-nav="dashboard" data-i18n="nav.dashboard"></a>
    <a href="profile.html" data-nav="profile" data-i18n="nav.profile"></a>
 </div></div>
-<main>
+<main id="main">
 <section class="page-hero"><div class="container"><div class="nav-breadcrumb" style="color:#c8d3f5"><a href="index.html" style="color:#fff" data-i18n="nav.home"></a> / <span data-i18n="inst.title"></span></div>
  <h1 data-i18n="inst.title"></h1><p data-i18n="inst.sub"></p></div></section>
 <section class="section"><div class="container" style="max-width:880px">
@@ -93,7 +94,10 @@
     </div>
    </div>
    <div id="instMsg" class="msg hidden" role="alert"></div>
-   <button class="btn btn-primary" id="instBtn" type="submit" style="margin-top:18px;min-width:220px" data-i18n="inst.submit"></button>
+   <div class="btn-row" style="margin-top:18px">
+    <button class="btn btn-primary" id="instBtn" type="submit" style="min-width:220px" data-i18n="inst.submit"></button>
+    <button class="btn btn-secondary hidden" id="instResend" type="button" data-i18n="auth.resendConfirmation"></button>
+   </div>
   </form>
   <p class="muted" style="margin-top:18px;border-top:1px solid var(--line);padding-top:14px">
    <span data-i18n="inst.loginHint"></span> <a href="login.html?next=register-institution.html" data-i18n="nav.login"></a>

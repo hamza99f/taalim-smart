@@ -368,9 +368,17 @@ document.addEventListener('DOMContentLoaded', function () {
       state.role = membership.role;
       T.$('orgTitle').textContent = membership.org.name || T.t('nav.dashboard');
       T.$('orgMeta').textContent = [membership.org.city, membership.org.type || membership.org.institution_type].filter(Boolean).join(' · ');
-      var publicUrl = T.publicUrl(membership.org.slug);
-      T.$('publicLink').value = publicUrl;
-      T.$('openPublicPage').href = publicUrl;
+      if (membership.org.slug) {
+        var publicUrl = T.publicUrl(membership.org.slug);
+        T.$('publicLink').value = publicUrl;
+        T.$('openPublicPage').href = publicUrl;
+      } else {
+        T.$('publicLink').value = '';
+        T.$('publicLink').placeholder = T.t('dash.noSlug');
+        T.$('copyPublicLink').disabled = true;
+        T.$('openPublicPage').classList.add('hidden');
+        T.showMsg('shareMsg', T.t('dash.noSlug'), 'warn');
+      }
       fillSettings();
       await loadData();
       loading.classList.add('hidden');

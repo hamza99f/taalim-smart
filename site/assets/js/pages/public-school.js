@@ -3,7 +3,9 @@ document.addEventListener('DOMContentLoaded', function () {
   var T = window.Taalim;
   var form = T.$('leadForm');
   if (!form) return;
-  var slug = new URLSearchParams(location.search).get('slug') || '';
+  var params = new URLSearchParams(location.search);
+  var slug = params.get('slug') || '';
+  var preselectedCourse = params.get('course') || '';
   var courses = [];
   var orgCache = null;
 
@@ -22,14 +24,33 @@ document.addEventListener('DOMContentLoaded', function () {
       return;
     }
     box.innerHTML = courses.map(function (c) {
-      return '<div class="course-item"><div><strong>' + T.esc(c.name) + '</strong>' +
-        (c.description ? '<p class="muted small" style="margin:4px 0 0">' + T.esc(c.description) + '</p>' : '') + '</div>' +
+      var selected = String(c.id) === String(preselectedCourse);
+      return '<div class="course-item"' + (selected ? ' style="border-color:var(--blue-2)"' : '') + '><div><strong>' + T.esc(c.name) + '</strong>' +
+        (c.description ? '<p class="muted small" style="margin:4px 0 0">' + T.esc(c.description) + '</p>' : '') +
+        '<button class="btn btn-ghost btn-sm" type="button" data-apply-course="' + T.esc(c.id) + '" style="margin-top:8px">' +
+        T.esc(T.t('public.applyCourse')) + '</button></div>' +
         (c.price != null ? '<span class="status">' + T.esc(c.price) + ' ' + T.esc(c.currency || 'MAD') + '</span>' : '') + '</div>';
     }).join('');
   }
 
+  function applyCourse(id) {
+    preselectedCourse = String(id || '');
+    var select = T.$('courseSelect');
+    if (select) select.value = preselectedCourse;
+    renderCourses();
+    T.clearMsg('formMsg');
+    T.toast(T.t('public.courseRequested'), 'ok');
+    if (form && typeof form.scrollIntoView === 'function') form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (T.$('f_full_name')) T.$('f_full_name').focus();
+  }
+
+  T.$('courses').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-apply-course]');
+    if (btn) applyCourse(btn.getAttribute('data-apply-course'));
+  });
+
   function selectOptions() {
-    var current = T.$('courseSelect').value;
+    var current = T.$('courseSelect').value || preselectedCourse;
     T.$('courseSelect').innerHTML = '<option value="">' + T.esc(T.t('public.courseOptional')) + '</option>' +
       courses.map(function (c) { return '<option value="' + T.esc(c.id) + '">' + T.esc(c.name) + '</option>'; }).join('');
     T.$('courseSelect').value = current;
@@ -45,9 +66,14 @@ document.addEventListener('DOMContentLoaded', function () {
       if (!r.ok) throw new Error(d.error || T.t('public.errorTitle'));
       orgCache = d;
       courses = d.courses || [];
+      if (orgCache.organization && orgCache.organization.name) {
+        T.titleOverride = true;
+        document.title = orgCache.organization.name + ' | Taalim Smart';
+      }
       renderOrg();
       renderCourses();
       selectOptions();
+      if (T.$('courseSelect') && preselectedCourse) T.$('courseSelect').value = preselectedCourse;
     } catch (err) {
       T.$('orgName').textContent = T.t('public.errorTitle');
       T.$('orgDesc').textContent = T.errText(err);
@@ -89,6 +115,12 @@ document.addEventListener('DOMContentLoaded', function () {
     } finally { T.setBusy(btn, false); }
   });
 
-  window.TaalimRenderPage = function () { renderOrg(); renderCourses(); selectOptions(); };
+  window.TaalimRenderPage = function () {
+    renderOrg();
+    renderCourses();
+    var keep = T.$('courseSelect').value;
+    selectOptions();
+    if (keep) T.$('courseSelect').value = keep;
+  };
   init();
 });

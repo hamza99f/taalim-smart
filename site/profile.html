@@ -9,6 +9,7 @@
 
 </head>
 <body data-page="profile">
+<a class="skip-link" href="#main" data-i18n="a11y.skip"></a>
 <header class="site-header">
  <div class="container nav">
   <a class="brand" href="index.html"><span class="logo">✦</span><span>Taalim Smart<small data-i18n="brand.sub"></small></span></a>
@@ -44,7 +45,7 @@
    <a href="dashboard.html" data-nav="dashboard" data-i18n="nav.dashboard"></a>
    <a href="profile.html" data-nav="profile" data-i18n="nav.profile"></a>
 </div></div>
-<main>
+<main id="main">
 <section class="page-hero"><div class="container"><div class="nav-breadcrumb" style="color:#c8d3f5"><a href="index.html" style="color:#fff" data-i18n="nav.home"></a> / <span data-i18n="nav.profile"></span></div>
  <h1 data-i18n="profile.title"></h1><p data-i18n="profile.sub"></p></div></section>
 <section class="section"><div class="container">
@@ -56,6 +57,7 @@
     <div><dt class="muted" data-i18n="profile.userId"></dt><dd id="pId" style="margin:2px 0 0;font-family:monospace;font-size:12px;word-break:break-all"></dd></div>
     <div><dt class="muted" data-i18n="profile.createdAt"></dt><dd id="pCreated" style="margin:2px 0 0"></dd></div>
     <div><dt class="muted" data-i18n="profile.emailVerified"></dt><dd id="pVerified" style="margin:2px 0 0"></dd></div>
+    <div id="verifyActions" class="hidden"><button class="btn btn-outline btn-sm" id="profileResend" type="button" data-i18n="profile.resendVerification"></button></div>
    </dl>
    <div class="btn-row" style="margin-top:20px">
     <a class="btn btn-primary btn-sm" href="dashboard.html" data-i18n="nav.dashboard"></a>

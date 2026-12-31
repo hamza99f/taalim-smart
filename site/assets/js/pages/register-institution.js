@@ -10,6 +10,43 @@ document.addEventListener('DOMContentLoaded', function () {
   var sessionInfo = T.$('sessionInfo');
   var logoInput = T.$('orgLogo');
   var logoPreview = T.$('logoPreview');
+  var resendBtn = T.$('instResend');
+  var DRAFT_KEY = 'taalim.instDraft';
+  var DRAFT_FIELDS = ['orgName', 'orgType', 'orgEmail', 'orgPhone', 'orgCity', 'orgAddress', 'orgDescription'];
+
+  function saveDraft() {
+    var draft = {};
+    DRAFT_FIELDS.forEach(function (id) { if (T.$(id)) draft[id] = T.$(id).value; });
+    try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch (e) {}
+  }
+  function clearDraft() {
+    try { sessionStorage.removeItem(DRAFT_KEY); } catch (e) {}
+  }
+  function restoreDraft() {
+    var draft;
+    try { draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || 'null'); } catch (e) { draft = null; }
+    if (!draft) return false;
+    var restored = false;
+    DRAFT_FIELDS.forEach(function (id) {
+      if (T.$(id) && draft[id]) { T.$(id).value = draft[id]; restored = true; }
+    });
+    if (restored) T.toast(T.t('inst.draftRestored'), 'ok');
+    return restored;
+  }
+
+  if (resendBtn) {
+    resendBtn.addEventListener('click', async function () {
+      var email = T.getPendingEmail() || T.$('adminEmail').value.trim();
+      if (!T.isEmail(email)) return T.showMsg(msg, T.t('auth.emailInvalid'), 'err');
+      T.setBusy(resendBtn, true);
+      try {
+        var res = await T.resendConfirmation(email);
+        if (res && res.error) T.showMsg(msg, T.isRateLimitError(res.error) ? T.t('auth.rateLimit') : T.errText(res.error), 'err');
+        else T.showMsg(msg, T.t('confirm.sent'), 'ok');
+      } catch (err) { T.showMsg(msg, T.errText(err), 'err'); }
+      finally { T.setBusy(resendBtn, false); }
+    });
+  }
 
   logoInput.addEventListener('change', function () {
     var file = logoInput.files && logoInput.files[0];
@@ -31,6 +68,7 @@ document.addEventListener('DOMContentLoaded', function () {
       sessionInfo.textContent = T.t('inst.loggedInAs') + ': ' + (user.email || user.id);
       sessionInfo.classList.remove('hidden');
       T.$('adminEmail').value = user.email || '';
+      restoreDraft();
     }
   });
 
@@ -95,7 +133,10 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         if (!signUp.data || !signUp.data.session) {
           T.setPendingEmail(adminEmail);
-          return T.showMsgWithLink(msg, T.t('auth.confirmRequired'), T.t('auth.goConfirm'),
+          saveDraft();
+          if (resendBtn) resendBtn.classList.remove('hidden');
+          return T.showMsgWithLink(msg, T.t('inst.pendingTitle') + ' — ' + T.t('auth.confirmRequired'),
+            T.t('auth.goConfirm'),
             T.config.page('confirm-email.html') + '?email=' + encodeURIComponent(adminEmail), 'ok');
         }
         user = signUp.data.session.user;
@@ -125,6 +166,9 @@ document.addEventListener('DOMContentLoaded', function () {
       var orgId = typeof result === 'string' ? result : (result && (result.id || result.create_organization || result[0] && result[0].create_organization));
       if (!orgId) throw new Error(T.t('dash.loadError'));
       window.__taalimLastCreatedOrgId = orgId;
+      // The organization now exists: the temporary draft is no longer needed.
+      clearDraft();
+      if (resendBtn) resendBtn.classList.add('hidden');
 
       // Optional fields are persisted when the documented migration is applied.
       var updates = { institution_type: type, address: address || null, description: description || null };
@@ -147,6 +191,8 @@ document.addEventListener('DOMContentLoaded', function () {
         return;
       }
 
+      clearDraft();
+      if (resendBtn) resendBtn.classList.add('hidden');
       T.showMsg(msg, T.t('inst.success'), 'ok');
       T.toast(T.t('inst.success'), 'ok');
       setTimeout(function () { location.replace(T.config.page('dashboard.html')); }, 900);
