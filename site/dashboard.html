@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#14213d">
+<meta name="description" content="Taalim Smart AI — منصة ذكية لتدبير المؤسسات التعليمية ومراكز اللغات والتكوين وإدارة طلبات التسجيل.">
+<title>لوحة المؤسسة | Taalim Smart AI</title>
+<link rel="stylesheet" href="assets/css/app.css">
+
+</head>
+<body data-page="dashboard">
+<header class="site-header">
+ <div class="container nav">
+  <a class="brand" href="index.html"><span class="logo">✦</span><span>Taalim Smart AI<small data-i18n="brand.sub"></small></span></a>
+  <nav class="nav-links" aria-label="Navigation">
+    <a href="index.html" data-nav="home" data-i18n="nav.home"></a>
+    <a href="about.html" data-nav="about" data-i18n="nav.about"></a>
+    <a href="services.html" data-nav="services" data-i18n="nav.services"></a>
+    <a href="help.html" data-nav="faq" data-i18n="nav.faq"></a>
+    <a href="contact.html" data-nav="contact" data-i18n="nav.contact"></a>
+  </nav>
+  <div class="nav-actions">
+   <div class="lang-switch" role="group" aria-label="Language">
+    <button type="button" data-lang="ar">العربية</button>
+    <button type="button" data-lang="fr">FR</button>
+   </div>
+   <a class="btn btn-light btn-sm" href="student.html" data-nav="student" data-i18n="nav.student"></a>
+   <a class="btn btn-white-outline btn-sm" href="login.html" data-i18n="nav.login"></a>
+   <a class="btn btn-primary btn-sm" href="register-institution.html" data-i18n="nav.institution"></a>
+   <button class="menu-toggle" id="menuToggle" type="button" aria-label="Menu" aria-expanded="false">☰</button>
+  </div>
+ </div>
+</header>
+<div class="mobile-drawer" id="mobileDrawer"><div class="drawer-panel">
+   <a href="index.html" data-nav="home" data-i18n="nav.home"></a>
+   <a href="about.html" data-nav="about" data-i18n="nav.about"></a>
+   <a href="services.html" data-nav="services" data-i18n="nav.services"></a>
+   <a href="help.html" data-nav="faq" data-i18n="nav.faq"></a>
+   <a href="contact.html" data-nav="contact" data-i18n="nav.contact"></a>
+   <a href="student.html" data-nav="student" data-i18n="nav.student"></a>
+   <a href="login.html" data-nav="login" data-i18n="nav.login"></a>
+   <a href="register.html" data-nav="register" data-i18n="nav.register"></a>
+   <a href="register-institution.html" data-nav="inst" data-i18n="nav.institution"></a>
+   <a href="dashboard.html" data-nav="dashboard" data-i18n="nav.dashboard"></a>
+   <a href="profile.html" data-nav="profile" data-i18n="nav.profile"></a>
+</div></div>
+<main>
+<div class="app-bar">
+ <div class="container nav">
+  <a class="brand" href="index.html"><span class="logo">✦</span><span>Taalim Smart AI<small data-i18n="nav.dashboard"></small></span></a>
+  <nav class="app-tabs" aria-label="Dashboard navigation">
+   <button type="button" class="active" data-tab="overview" id="tabOverview" data-i18n="dash.overview"></button>
+   <button type="button" data-tab="courses" id="tabCourses" data-i18n="dash.courses"></button>
+   <button type="button" data-tab="leads" id="tabLeads" data-i18n="dash.leads"></button>
+   <button type="button" data-tab="institution" id="tabInstitution" data-i18n="dash.institution"></button>
+   <button type="button" data-tab="profile" id="tabProfileLink" data-i18n="nav.profile"></button>
+  </nav>
+  <div class="nav-actions">
+   <span class="user-chip"><span class="avatar">✦</span><span id="userEmail"></span></span>
+   <a class="btn btn-ghost btn-sm" href="student.html" data-i18n="nav.student"></a>
+   <button class="btn btn-danger btn-sm" id="logoutBtn" type="button" data-i18n="nav.logout"></button>
+  </div>
+ </div>
+</div>
+<div class="container dashboard-section">
+ <div id="authMsg" class="msg hidden" role="alert"></div>
+ <div id="dashLoading" class="card"><div class="skeleton" style="width:40%;margin-bottom:14px"></div><div class="skeleton" style="width:80%"></div></div>
+ <section id="setupCard" class="card hidden" style="max-width:620px;margin-inline:auto;text-align:center">
+  <span class="ico" style="margin:0 auto 12px">▣</span>
+  <h2 data-i18n="dash.setupTitle"></h2><p class="muted" data-i18n="dash.setupDesc"></p>
+  <a class="btn btn-primary" href="register-institution.html" data-i18n="dash.setupBtn"></a>
+ </section>
+ <div id="dashContent" class="hidden">
+  <div class="card" style="margin-bottom:18px">
+   <div class="row" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <div><h2 id="orgTitle" style="margin:0 0 4px">لوحة المؤسسة</h2><div id="orgMeta" class="muted"></div></div>
+    <a class="btn btn-outline btn-sm" id="openPublicPage" target="_blank" rel="noopener noreferrer">↗ <span data-i18n="home.ctaStudent"></span></a>
+   </div>
+  </div>
+
+  <section id="viewOverview" class="dash-view">
+   <div class="grid grid-4" style="margin-bottom:18px">
+    <div class="metric"><b id="leadTotal">0</b><span data-i18n="dash.leadTotal"></span></div>
+    <div class="metric"><b id="leadNew">0</b><span data-i18n="dash.leadNew"></span></div>
+    <div class="metric"><b id="enrolled">0</b><span data-i18n="dash.enrolled"></span></div>
+    <div class="metric"><b id="courseTotal">0</b><span data-i18n="dash.courseTotal"></span></div>
+   </div>
+   <div class="grid grid-2">
+    <div class="card"><div class="card-title"><h2 data-i18n="dash.shareTitle"></h2></div>
+     <p class="muted" data-i18n="dash.shareDesc"></p>
+     <input id="publicLink" readonly dir="ltr">
+     <div class="btn-row" style="margin-top:10px"><button class="btn btn-primary" id="copyPublicLink" type="button" data-i18n="dash.copyLink"></button></div>
+     <div id="shareMsg" class="muted" style="margin-top:10px" data-i18n="dash.shareNote"></div>
+    </div>
+    <div class="card"><div class="card-title"><h2 data-i18n="dash.notifications"></h2></div>
+     <div id="activityList" class="muted"></div>
+    </div>
+   </div>
+  </section>
+
+  <section id="viewCourses" class="dash-view hidden">
+   <div class="grid grid-2">
+    <div class="card"><div class="card-title"><h2 data-i18n="dash.addCourse"></h2></div>
+     <form id="courseForm" novalidate>
+      <label for="courseName" data-i18n="dash.courseName"></label><input id="courseName" required maxlength="120">
+      <label for="coursePrice" data-i18n="dash.coursePrice"></label><input id="coursePrice" type="number" min="0" step="0.01">
+      <label for="courseDesc" data-i18n="dash.courseDesc"></label><textarea id="courseDesc" maxlength="500"></textarea>
+      <div id="courseMsg" class="msg hidden" role="alert"></div>
+      <button class="btn btn-primary" id="addCourseBtn" type="submit" data-i18n="dash.saveCourse"></button>
+     </form>
+    </div>
+    <div class="card"><div class="card-title"><h2 data-i18n="dash.courseList"></h2></div>
+     <div id="courseList" class="muted"></div>
+    </div>
+   </div>
+  </section>
+
+  <section id="viewLeads" class="dash-view hidden">
+   <div class="card" style="margin-bottom:18px"><div class="card-title"><h2 data-i18n="dash.addLead"></h2></div>
+    <p class="muted" data-i18n="dash.addLeadDesc"></p>
+    <form id="leadForm" novalidate>
+     <div class="field-row">
+      <div><label for="leadName" data-i18n="dash.leadName"></label><input id="leadName" required maxlength="100"></div>
+      <div><label for="leadPhone" data-i18n="dash.leadPhone"></label><input id="leadPhone" type="tel" inputmode="tel" required maxlength="22"></div>
+      <div><label for="leadCourse" data-i18n="dash.leadCourse"></label><select id="leadCourse"><option value=""></option></select></div>
+      <div><label for="leadLevel" data-i18n="dash.leadLevel"></label><input id="leadLevel" maxlength="80"></div>
+     </div>
+     <label class="form-check" style="margin-top:12px"><input id="leadConsent" type="checkbox" required><span data-i18n="dash.leadConsent"></span></label>
+     <div id="leadMsg" class="msg hidden" role="alert"></div>
+     <button class="btn btn-primary" id="addLeadBtn" type="submit" data-i18n="dash.saveLead"></button>
+    </form>
+   </div>
+   <div class="card"><div class="card-title"><h2 data-i18n="dash.leadsTitle"></h2></div>
+    <div class="field-row" style="margin-bottom:12px">
+     <div><label for="leadSearch" data-i18n="common.search"></label><input id="leadSearch" type="search" data-i18n-placeholder="dash.searchPh"></div>
+     <div><label for="leadStatusFilter" data-i18n="dash.status"></label><select id="leadStatusFilter"><option value="" data-i18n="dash.statusAll"></option></select></div>
+    </div>
+    <div class="btn-row" style="margin-bottom:10px"><button class="btn btn-secondary btn-sm" id="exportCsvBtn" type="button">↓ <span data-i18n="dash.exportCsv"></span></button><span id="leadCountLabel" class="muted"></span></div>
+    <div class="table-wrap"><table><thead><tr>
+     <th data-i18n="dash.name"></th><th data-i18n="dash.phone"></th><th data-i18n="dash.course"></th>
+     <th data-i18n="dash.level"></th><th data-i18n="dash.status"></th><th data-i18n="dash.date"></th><th data-i18n="dash.delete"></th>
+    </tr></thead><tbody id="leadRows"></tbody></table></div>
+    <div id="leadEmpty" class="empty-state hidden"><span class="ico">⌕</span><p data-i18n="common.noData"></p></div>
+   </div>
+  </section>
+
+  <section id="viewInstitution" class="dash-view hidden">
+   <div class="card form-wide" style="max-width:780px"><div class="card-title"><h2 data-i18n="dash.institution"></h2></div>
+    <form id="editInstitutionForm" novalidate>
+     <div class="field-row">
+      <div><label for="editName" data-i18n="inst.name"></label><input id="editName" required maxlength="120"></div>
+      <div><label for="editType" data-i18n="inst.type"></label><select id="editType">
+       <option value="language_center" data-i18n="inst.type1"></option><option value="private_school" data-i18n="inst.type2"></option>
+       <option value="vocational_center" data-i18n="inst.type3"></option><option value="institute" data-i18n="inst.type4"></option>
+       <option value="academy" data-i18n="inst.type5"></option><option value="other" data-i18n="inst.type6"></option>
+      </select></div>
+     </div>
+     <div class="field-row">
+      <div><label for="editEmail" data-i18n="inst.email"></label><input id="editEmail" type="email"></div>
+      <div><label for="editPhone" data-i18n="inst.phone"></label><input id="editPhone" type="tel" maxlength="22"></div>
+      <div><label for="editCity" data-i18n="inst.city"></label><input id="editCity" maxlength="80"></div>
+     </div>
+     <label for="editAddress" data-i18n="inst.address"></label><input id="editAddress" maxlength="220">
+     <label for="editDescription" data-i18n="inst.description"></label><textarea id="editDescription" maxlength="1000"></textarea>
+     <label for="editLogo" data-i18n="inst.logo"></label><input id="editLogo" type="file" accept="image/png,image/jpeg,image/webp" style="padding:9px">
+     <img id="editLogoPreview" class="hidden" alt="Logo" style="width:80px;height:80px;object-fit:contain;border:1px solid var(--line);border-radius:12px;margin-top:10px">
+     <div id="instSettingsMsg" class="msg hidden" role="alert"></div>
+     <button class="btn btn-primary" id="saveInstitutionBtn" type="submit" data-i18n="common.save"></button>
+    </form>
+   </div>
+  </section>
+ </div>
+</div>
+</main>
+<footer class="site-footer">
+ <div class="container footer-grid">
+  <div>
+   <a class="brand" href="index.html" style="color:#fff"><span class="logo">✦</span><span>Taalim Smart AI</span></a>
+   <p class="small" style="color:#aebbd8;margin-top:12px" data-i18n="footer.tagline"></p>
+  </div>
+  <div><h3 data-i18n="footer.platform"></h3>
+   <a href="about.html" data-i18n="nav.about"></a>
+   <a href="services.html" data-i18n="nav.services"></a>
+   <a href="student.html" data-i18n="nav.student"></a>
+   <a href="contact.html" data-i18n="nav.contact"></a>
+  </div>
+  <div><h3 data-i18n="footer.account"></h3>
+   <a href="login.html" data-i18n="nav.login"></a>
+   <a href="register.html" data-i18n="nav.register"></a>
+   <a href="register-institution.html" data-i18n="nav.institution"></a>
+   <a href="dashboard.html" data-i18n="nav.dashboard"></a>
+  </div>
+  <div><h3 data-i18n="footer.legal"></h3>
+   <a href="help.html" data-i18n="nav.faq"></a>
+   <a href="privacy.html" data-i18n="privacy.title"></a>
+   <a href="terms.html" data-i18n="terms.title"></a>
+  </div>
+ </div>
+ <div class="container footer-bottom">© 2026 Taalim Smart AI · <span data-i18n="footer.rights"></span></div>
+</footer>
+<div class="toast-stack" id="toastStack" aria-live="polite"></div>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/supabase-loader.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/core.js"></script>
+<script src="assets/js/pages/dashboard.js"></script>
+</body>
+</html>

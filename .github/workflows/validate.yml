@@ -3,7 +3,6 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -23,5 +22,9 @@ jobs:
         uses: actions/setup-python@v7
         with:
           python-version: "3.x"
-      - name: Check inline JavaScript and client secrets
-        run: python scripts/check-inline-js.py
+      - name: Check HTML, JS syntax, links and client secrets
+        run: python scripts/validate.py
+      - name: Install test dependencies
+        run: npm ci
+      - name: Run interaction tests
+        run: npm test

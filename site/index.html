@@ -4,18 +4,119 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#14213d">
 <meta name="description" content="Taalim Smart AI — منصة ذكية لتدبير المؤسسات التعليمية ومراكز اللغات والتكوين وإدارة طلبات التسجيل.">
-<title>Taalim Smart AI | الإدارة التعليمية الذكية</title>
-<style>
-:root{font-family:Tahoma,Arial,sans-serif;color:#192747;background:#f6f7fc;--blue:#4966df;--violet:#7956c8;--navy:#14213d;--muted:#74819a}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f6f7fc}.nav{height:76px;display:flex;align-items:center;justify-content:space-between;max-width:1180px;margin:auto;padding:0 22px}.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:18px;color:#1c2b4b}.logo{width:39px;height:39px;border-radius:13px;background:linear-gradient(140deg,#4966df,#8960ca);display:grid;place-items:center;color:#fff;font-size:21px;box-shadow:0 7px 16px #4966df35}.nav a{color:#52617e;text-decoration:none;font-size:13px;font-weight:bold;margin-right:20px}.nav .navbtn{background:#eef1ff;color:#4057bd;padding:11px 16px;border-radius:10px}.hero{position:relative;overflow:hidden;background:linear-gradient(116deg,#111c36 0%,#253e78 58%,#7354b8 100%);color:#fff;padding:78px 22px 95px}.hero:before,.hero:after{content:"";position:absolute;border:1px solid #ffffff20;border-radius:50%;width:420px;height:420px;left:-130px;top:-210px;box-shadow:0 0 0 35px #ffffff08,0 0 0 75px #ffffff05}.hero:after{width:240px;height:240px;left:auto;right:-110px;top:auto;bottom:-160px}.hero-inner{max-width:1120px;margin:auto;position:relative;z-index:1;display:grid;grid-template-columns:1.2fr .8fr;gap:45px;align-items:center}.eyebrow{display:inline-flex;align-items:center;gap:8px;border:1px solid #ffffff35;background:#ffffff12;color:#e4e9ff;padding:8px 13px;border-radius:30px;font-size:12px}.hero h1{font-size:clamp(34px,5vw,55px);line-height:1.35;margin:20px 0 14px;letter-spacing:-1px}.hero h1 span{color:#bfcaff}.hero p{font-size:16px;line-height:2;color:#e0e6fb;max-width:610px;margin:0 0 25px}.actions{display:flex;gap:12px;flex-wrap:wrap}.btn{display:inline-flex;justify-content:center;align-items:center;padding:14px 21px;border-radius:12px;text-decoration:none;font-weight:bold;font-size:14px;transition:.2s}.btn.primary{background:#fff;color:#344da7;box-shadow:0 9px 24px #08132d35}.btn.ghost{border:1px solid #ffffff55;color:#fff;background:#ffffff0c}.btn:hover{transform:translateY(-2px)}.preview{background:#ffffff12;border:1px solid #ffffff35;border-radius:22px;padding:18px;backdrop-filter:blur(8px);box-shadow:0 20px 60px #0b173c45;transform:rotate(-1deg)}.preview-head{display:flex;align-items:center;justify-content:space-between;padding:5px 4px 17px;color:#fff;font-weight:bold;font-size:13px}.dots{display:flex;gap:5px}.dots i{width:7px;height:7px;border-radius:50%;background:#ffffff80}.preview-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.mini{background:#fff;border-radius:13px;padding:14px;color:#243456;min-height:92px}.mini small{color:#8190aa;font-size:11px}.mini b{display:block;font-size:23px;margin-top:9px;color:#405ac5}.mini.wide{grid-column:span 2;min-height:105px;background:linear-gradient(110deg,#fff,#f0f2ff)}.bars{display:flex;gap:7px;align-items:end;height:44px;margin-top:9px}.bars i{display:block;width:12%;border-radius:5px 5px 2px 2px;background:linear-gradient(#7b78df,#4966df)}.section{max-width:1120px;margin:0 auto;padding:68px 22px}.section-title{text-align:center;margin-bottom:30px}.section-title small{color:#586bd0;font-weight:bold}.section-title h2{font-size:29px;margin:10px 0;color:#1c2a49}.section-title p{color:var(--muted);line-height:1.9;margin:0}.features{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.feature{background:#fff;border:1px solid #e8ebf4;border-radius:17px;padding:23px;box-shadow:0 8px 25px #17264b08}.ico{width:43px;height:43px;border-radius:13px;background:#eef1ff;color:#4b60c4;display:grid;place-items:center;font-size:21px}.feature h3{font-size:16px;margin:16px 0 8px}.feature p{font-size:13px;color:var(--muted);line-height:1.9;margin:0}.band{background:#edf0ff;border-top:1px solid #e3e8ff;border-bottom:1px solid #e3e8ff}.band-inner{max-width:1120px;margin:auto;padding:35px 22px;display:flex;justify-content:space-between;align-items:center;gap:20px}.band h2{font-size:22px;margin:0 0 7px}.band p{font-size:13px;color:#697695;margin:0;line-height:1.8}.band .btn{background:linear-gradient(120deg,#405bd2,#7956c8);color:#fff;white-space:nowrap}.footer{padding:27px 20px;text-align:center;color:#8993a8;font-size:12px}.footer strong{color:#5364ad}
-@media(max-width:800px){.hero-inner{grid-template-columns:1fr;gap:32px}.preview{max-width:460px;width:100%;margin:auto}.features{grid-template-columns:1fr 1fr}.hero{padding:58px 20px 70px}.band-inner{align-items:flex-start;flex-direction:column}.nav a:not(.navbtn){display:none}}
-@media(max-width:520px){.features{grid-template-columns:1fr}.nav{height:66px}.brand{font-size:15px}.nav .navbtn{font-size:12px;padding:10px}.hero h1{font-size:35px}.hero p{font-size:14px}.section{padding:48px 17px}.section-title h2{font-size:24px}.btn{width:100%}.actions{flex-direction:column}}
-</style>
+<title>الرئيسية | Taalim Smart AI</title>
+<link rel="stylesheet" href="assets/css/app.css">
+
 </head>
-<body>
-<nav class="nav"><div class="brand"><span class="logo">✦</span><span>Taalim Smart AI</span></div><div><a target="_blank" rel="noopener noreferrer" href="#features">المميزات</a><a target="_blank" rel="noopener noreferrer" href="#about">عن المنصة</a><a class="navbtn" target="_blank" rel="noopener noreferrer" href="https://hamza99f.github.io/taalim-smart/Taalim_Smart_AI_Connected.html">دخول المؤسسة</a></div></nav>
-<header class="hero"><div class="hero-inner"><div><span class="eyebrow">✦ منصة الإدارة التعليمية الذكية</span><h1>إدارة مؤسستك التعليمية، <span>بذكاء وبساطة.</span></h1><p>نظّم الدورات، استقبل طلبات التسجيل، وتابع الطلاب من لوحة واحدة سهلة الاستعمال. تجربة رقمية حديثة لمراكز اللغات ومؤسسات التكوين.</p><div class="actions"><a class="btn primary" target="_blank" rel="noopener noreferrer" href="https://hamza99f.github.io/taalim-smart/Taalim_Smart_AI_Connected.html">ابدأ بإدارة مؤسستك ←</a><a class="btn ghost" target="_blank" rel="noopener noreferrer" href="https://hamza99f.github.io/taalim-smart/Taalim_Smart_AI_Public.html?slug=british-language-academy-demo">صفحة التسجيل للطلاب</a></div></div><div class="preview" aria-label="معاينة توضيحية للوحة التحكم"><div class="preview-head"><span>نظرة عامة على المؤسسة</span><span class="dots"><i></i><i></i><i></i></span></div><div class="preview-grid"><div class="mini"><small>طلبات التسجيل</small><b>+ متابعة</b></div><div class="mini"><small>الدورات</small><b>منظمة</b></div><div class="mini wide"><small>مسار العمل اليومي</small><div class="bars"><i style="height:35%"></i><i style="height:55%"></i><i style="height:43%"></i><i style="height:78%"></i><i style="height:62%"></i><i style="height:95%"></i><i style="height:70%"></i></div></div></div></div></div></header>
-<section class="section" id="features"><div class="section-title"><small>كل ما تحتاجه في مكان واحد</small><h2>أدوات بسيطة. تنظيم أفضل.</h2><p>حل عملي يساعد فريق المؤسسة على التركيز على الطلاب وجودة التكوين.</p></div><div class="features"><article class="feature"><span class="ico">▦</span><h3>لوحة تحكم واضحة</h3><p>تابع مؤشرات المؤسسة وطلبات التسجيل والدورات من واجهة موحدة وسهلة.</p></article><article class="feature"><span class="ico">✎</span><h3>استقبال طلبات التسجيل</h3><p>صفحة عامة خاصة بمؤسستك يمكن مشاركتها مع الطلاب لاستقبال طلباتهم.</p></article><article class="feature"><span class="ico">◎</span><h3>تدبير الدورات</h3><p>أضف الدورات والأسعار والمستويات، واربط طلبات الطلاب بالدورة المناسبة.</p></article><article class="feature"><span class="ico">⌕</span><h3>بحث وتتبع سريع</h3><p>ابحث عن الطلبات وصفّها حسب الحالة لتسهيل متابعة التواصل مع المهتمين.</p></article><article class="feature"><span class="ico">♧</span><h3>مساحة مستقلة للمؤسسة</h3><p>كل مؤسسة تدير بياناتها من خلال حسابها ومساحتها الخاصة.</p></article><article class="feature"><span class="ico">◈</span><h3>تجربة على الهاتف</h3><p>تصميم متجاوب يسهّل استعمال المنصة من الهاتف والحاسوب.</p></article></div></section>
-<section class="band" id="about"><div class="band-inner"><div><h2>ابدأ بتنظيم مؤسستك اليوم</h2><p>سجّل الدخول أو أنشئ حساب المؤسسة للانطلاق في تدبير الدورات وطلبات التسجيل.</p></div><a class="btn" target="_blank" rel="noopener noreferrer" href="https://hamza99f.github.io/taalim-smart/Taalim_Smart_AI_Connected.html">الانتقال إلى لوحة التحكم ←</a></div></section>
-<footer class="footer"><strong>Taalim Smart AI</strong> · الإدارة التعليمية الذكية · جميع الحقوق محفوظة</footer>
-</body></html>
+<body data-page="home">
+<header class="site-header">
+ <div class="container nav">
+  <a class="brand" href="index.html"><span class="logo">✦</span><span>Taalim Smart AI<small data-i18n="brand.sub"></small></span></a>
+  <nav class="nav-links" aria-label="Navigation">
+    <a href="index.html" data-nav="home" data-i18n="nav.home"></a>
+    <a href="about.html" data-nav="about" data-i18n="nav.about"></a>
+    <a href="services.html" data-nav="services" data-i18n="nav.services"></a>
+    <a href="help.html" data-nav="faq" data-i18n="nav.faq"></a>
+    <a href="contact.html" data-nav="contact" data-i18n="nav.contact"></a>
+  </nav>
+  <div class="nav-actions">
+   <div class="lang-switch" role="group" aria-label="Language">
+    <button type="button" data-lang="ar">العربية</button>
+    <button type="button" data-lang="fr">FR</button>
+   </div>
+   <a class="btn btn-light btn-sm" href="student.html" data-nav="student" data-i18n="nav.student"></a>
+   <a class="btn btn-white-outline btn-sm" href="login.html" data-i18n="nav.login"></a>
+   <a class="btn btn-primary btn-sm" href="register-institution.html" data-i18n="nav.institution"></a>
+   <button class="menu-toggle" id="menuToggle" type="button" aria-label="Menu" aria-expanded="false">☰</button>
+  </div>
+ </div>
+</header>
+<div class="mobile-drawer" id="mobileDrawer"><div class="drawer-panel">
+   <a href="index.html" data-nav="home" data-i18n="nav.home"></a>
+   <a href="about.html" data-nav="about" data-i18n="nav.about"></a>
+   <a href="services.html" data-nav="services" data-i18n="nav.services"></a>
+   <a href="help.html" data-nav="faq" data-i18n="nav.faq"></a>
+   <a href="contact.html" data-nav="contact" data-i18n="nav.contact"></a>
+   <a href="student.html" data-nav="student" data-i18n="nav.student"></a>
+   <a href="login.html" data-nav="login" data-i18n="nav.login"></a>
+   <a href="register.html" data-nav="register" data-i18n="nav.register"></a>
+   <a href="register-institution.html" data-nav="inst" data-i18n="nav.institution"></a>
+   <a href="dashboard.html" data-nav="dashboard" data-i18n="nav.dashboard"></a>
+   <a href="profile.html" data-nav="profile" data-i18n="nav.profile"></a>
+</div></div>
+<main>
+<section class="hero">
+ <div class="container hero-grid">
+  <div>
+   <span class="eyebrow" data-i18n="home.eyebrow"></span>
+   <h1><span data-i18n="home.title1"></span> <span style="color:#c4ceff" data-i18n="home.title2"></span></h1>
+   <p data-i18n="home.desc"></p>
+   <div class="btn-row">
+    <a class="btn btn-primary" href="register-institution.html" data-i18n="home.ctaInstitution"></a>
+    <a class="btn btn-white-outline" href="student.html" data-i18n="home.ctaStudent"></a>
+   </div>
+  </div>
+  <div class="hero-card" aria-label="معاينة توضيحية للوحة التحكم">
+   <div class="hc-head"><span data-i18n="home.previewTitle"></span><span class="dots"><i></i><i></i><i></i></span></div>
+   <div class="mini-grid">
+    <div class="mini"><small data-i18n="home.previewLeads"></small><b data-i18n="home.previewLeadsVal"></b></div>
+    <div class="mini"><small data-i18n="home.previewCourses"></small><b data-i18n="home.previewCoursesVal"></b></div>
+    <div class="mini wide"><small data-i18n="home.previewFlow"></small><div class="bars"><i style="height:35%"></i><i style="height:55%"></i><i style="height:43%"></i><i style="height:78%"></i><i style="height:62%"></i><i style="height:95%"></i><i style="height:70%"></i></div></div>
+   </div>
+  </div>
+ </div>
+</section>
+<section class="section" id="features">
+ <div class="container">
+  <div class="section-head"><small data-i18n="home.featuresSmall"></small><h2 data-i18n="home.featuresTitle"></h2><p data-i18n="home.featuresDesc"></p></div>
+  <div class="grid grid-3">
+   <article class="feature"><span class="ico">▦</span><h3 data-i18n="home.f1t"></h3><p data-i18n="home.f1b"></p></article>
+   <article class="feature"><span class="ico">✎</span><h3 data-i18n="home.f2t"></h3><p data-i18n="home.f2b"></p></article>
+   <article class="feature"><span class="ico">◎</span><h3 data-i18n="home.f3t"></h3><p data-i18n="home.f3b"></p></article>
+   <article class="feature"><span class="ico">⌕</span><h3 data-i18n="home.f4t"></h3><p data-i18n="home.f4b"></p></article>
+   <article class="feature"><span class="ico">♧</span><h3 data-i18n="home.f5t"></h3><p data-i18n="home.f5b"></p></article>
+   <article class="feature"><span class="ico">◈</span><h3 data-i18n="home.f6t"></h3><p data-i18n="home.f6b"></p></article>
+  </div>
+ </div>
+</section>
+<section class="band">
+ <div class="container band-inner">
+  <div><h2 data-i18n="home.bandTitle"></h2><p data-i18n="home.bandDesc"></p></div>
+  <a class="btn btn-primary" href="register-institution.html" data-i18n="home.bandCta"></a>
+ </div>
+</section>
+</main>
+<footer class="site-footer">
+ <div class="container footer-grid">
+  <div>
+   <a class="brand" href="index.html" style="color:#fff"><span class="logo">✦</span><span>Taalim Smart AI</span></a>
+   <p class="small" style="color:#aebbd8;margin-top:12px" data-i18n="footer.tagline"></p>
+  </div>
+  <div><h3 data-i18n="footer.platform"></h3>
+   <a href="about.html" data-i18n="nav.about"></a>
+   <a href="services.html" data-i18n="nav.services"></a>
+   <a href="student.html" data-i18n="nav.student"></a>
+   <a href="contact.html" data-i18n="nav.contact"></a>
+  </div>
+  <div><h3 data-i18n="footer.account"></h3>
+   <a href="login.html" data-i18n="nav.login"></a>
+   <a href="register.html" data-i18n="nav.register"></a>
+   <a href="register-institution.html" data-i18n="nav.institution"></a>
+   <a href="dashboard.html" data-i18n="nav.dashboard"></a>
+  </div>
+  <div><h3 data-i18n="footer.legal"></h3>
+   <a href="help.html" data-i18n="nav.faq"></a>
+   <a href="privacy.html" data-i18n="privacy.title"></a>
+   <a href="terms.html" data-i18n="terms.title"></a>
+  </div>
+ </div>
+ <div class="container footer-bottom">© 2026 Taalim Smart AI · <span data-i18n="footer.rights"></span></div>
+</footer>
+<div class="toast-stack" id="toastStack" aria-live="polite"></div>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/supabase-loader.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/core.js"></script>
+
+</body>
+</html>

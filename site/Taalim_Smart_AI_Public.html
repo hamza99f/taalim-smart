@@ -1,26 +1,66 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#17264a"><title>التسجيل في المؤسسة</title>
-<style>
-*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#f3f6fc;color:#192544}.hero{padding:48px 18px 65px;background:linear-gradient(130deg,#14213f,#3f58a5 65%,#795ac2);color:white;text-align:center}.hero h1{font-size:clamp(27px,6vw,43px);margin:0 0 12px}.hero p{opacity:.9;line-height:1.8;margin:auto;max-width:620px}.wrap{max-width:780px;margin:-28px auto 30px;padding:0 14px}.card{background:white;border:1px solid #e3e9f4;border-radius:18px;padding:22px;margin-bottom:16px;box-shadow:0 12px 35px #16274b0b}h2{font-size:20px;margin:0 0 14px}label{display:block;font-size:13px;font-weight:bold;margin:12px 0 6px}input,select{width:100%;padding:13px;border:1px solid #dce3ef;border-radius:10px;font:inherit;background:#fff}button{width:100%;padding:14px;border:0;border-radius:10px;background:#405bd2;color:white;font-weight:bold;font-size:15px;margin-top:15px}.courses{display:grid;gap:10px}.course{border:1px solid #e7eaf2;padding:12px;border-radius:11px}.muted{color:#77839a;font-size:13px;line-height:1.8}.msg{padding:12px;border-radius:10px;margin-top:12px;background:#edf7f1;color:#17613c;line-height:1.7}.error{background:#fff0f0;color:#a22}.hidden{display:none}.hp{position:absolute;left:-9999px;opacity:0}footer{text-align:center;color:#8a94a8;font-size:12px;padding:20px}
-</style></head><body>
-<section class="hero"><h1 id="orgName">مرحبا بكم</h1><p id="orgDesc">اكتشفوا برامجنا التكوينية وسجلوا اهتمامكم، وسيتواصل معكم فريق المؤسسة.</p></section>
-<main class="wrap"><section class="card"><h2>الدورات المتاحة</h2><div id="courses" class="courses"><p class="muted">جاري تحميل الدورات...</p></div></section>
-<section class="card"><h2>طلب التسجيل أو الاستفسار</h2><p class="muted">عمر المعلومات التالية وسنتواصل معك لتأكيد التفاصيل.</p>
-<form id="leadForm"><label>الاسم الكامل</label><input name="full_name" required minlength="2" maxlength="100" autocomplete="name" placeholder="الاسم الكامل">
-<label>رقم الهاتف</label><input name="phone" required inputmode="tel" maxlength="22" autocomplete="tel" placeholder="06 أو 07...">
-<label>الدورة المهتم بها</label><select name="course_id" id="courseSelect"><option value="">اختياري — أريد معلومات عامة</option></select>
-<label>المستوى الحالي</label><input name="current_level" maxlength="80" placeholder="مثلاً: مبتدئ">
-<label>أفضل وقت للتواصل</label><select name="preferred_contact_time"><option value="">أي وقت</option><option>الصباح</option><option>بعد الظهر</option><option>المساء</option></select>
-<label>لغة التواصل</label><select name="preferred_language"><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select>
-<label class="hp">اترك هذا الحقل فارغاً<input name="website" tabindex="-1" autocomplete="off"></label>
-<label style="display:flex;gap:9px;align-items:flex-start;font-weight:normal;line-height:1.6"><input name="consent" type="checkbox" required style="width:auto;margin-top:3px"> أوافق على استعمال معلوماتي للتواصل معي بخصوص طلبي.</label>
-<button type="submit" id="sendBtn">إرسال الطلب</button><div id="formMsg" class="msg hidden" role="status"></div></form></section><footer>مدعوم بواسطة Taalim Smart AI</footer></main>
-<script>
-const API='https://joixktocuvosaophirnw.supabase.co/functions/v1/public-school';
-const slug=new URLSearchParams(location.search).get('slug')||'';
-const $=id=>document.getElementById(id);let courses=[];
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-async function init(){try{if(!slug)throw Error('رابط المؤسسة ناقص. اطلب رابط التسجيل من المؤسسة.');const r=await fetch(API+'?slug='+encodeURIComponent(slug));const d=await r.json();if(!r.ok)throw Error(d.error||'تعذر تحميل الصفحة');$('orgName').textContent=d.organization.name;$('orgDesc').textContent=[d.organization.city,d.organization.phone].filter(Boolean).join(' · ')||'سجل اهتمامك وسنتواصل معك قريباً.';courses=d.courses||[];$('courses').innerHTML=courses.length?courses.map(c=>'<div class="course"><strong>'+esc(c.name)+'</strong>'+(c.description?'<p class="muted">'+esc(c.description)+'</p>':'')+(c.price!=null?'<div class="muted">'+esc(c.price)+' '+esc(c.currency||'MAD')+'</div>':'')+'</div>').join():'<p class="muted">لا توجد دورات منشورة حالياً. يمكنك إرسال طلب استفسار عام.</p>';$('courseSelect').innerHTML='<option value="">اختياري — أريد معلومات عامة</option>'+courses.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join();}catch(e){$('orgName').textContent='تعذر فتح صفحة المؤسسة';$('courses').textContent=e.message;$('leadForm').classList.add('hidden')}}
-$('leadForm').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.currentTarget);const payload=Object.fromEntries(f.entries());payload.slug=slug;payload.consent=f.get('consent')==='on';$('sendBtn').disabled=true;$('sendBtn').textContent='جاري الإرسال...';try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const d=await r.json();if(!r.ok)throw Error(d.error||'تعذر إرسال الطلب');$('formMsg').textContent='✓ '+d.message;$('formMsg').classList.remove('hidden','error');e.currentTarget.reset()}catch(err){$('formMsg').textContent=err.message;$('formMsg').classList.remove('hidden');$('formMsg').classList.add('error')}finally{$('sendBtn').disabled=false;$('sendBtn').textContent='إرسال الطلب'}});
-init();
-</script></body></html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17264a">
+<title>التسجيل في المؤسسة | Taalim Smart AI</title>
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body data-page="public">
+<header class="site-header">
+ <div class="container nav">
+  <a class="brand" href="index.html"><span class="logo">✦</span><span>Taalim Smart AI<small data-i18n="brand.sub"></small></span></a>
+  <div class="nav-actions" style="margin-inline-start:auto">
+   <div class="lang-switch" role="group" aria-label="Language">
+    <button type="button" data-lang="ar">العربية</button>
+    <button type="button" data-lang="fr">FR</button>
+   </div>
+   <a class="btn btn-light btn-sm" href="index.html" data-i18n="nav.home"></a>
+  </div>
+ </div>
+</header>
+<main>
+<section class="public-hero"><h1 id="orgName"></h1><p id="orgDesc"></p></section>
+<div class="public-wrap">
+ <section class="card" style="margin-bottom:16px"><div class="card-title"><h2 data-i18n="public.coursesTitle"></h2></div>
+  <div id="courses" class="grid"><p class="muted" data-i18n="public.loading"></p></div>
+ </section>
+ <section class="card"><div class="card-title"><h2 data-i18n="public.formTitle"></h2></div>
+  <p class="muted" data-i18n="public.formDesc"></p>
+  <form id="leadForm" novalidate>
+   <label for="f_full_name" data-i18n="public.fullName"></label>
+   <input id="f_full_name" name="full_name" required minlength="2" maxlength="100" autocomplete="name">
+   <label for="f_phone" data-i18n="public.phone"></label>
+   <input id="f_phone" name="phone" type="tel" inputmode="tel" required maxlength="22" autocomplete="tel">
+   <label for="courseSelect" data-i18n="dash.leadCourse"></label>
+   <select name="course_id" id="courseSelect"><option value="" data-i18n="public.courseOptional"></option></select>
+   <label for="f_level" data-i18n="public.level"></label>
+   <input id="f_level" name="current_level" maxlength="80">
+   <label for="f_time" data-i18n="public.time"></label>
+   <select id="f_time" name="preferred_contact_time">
+    <option value="" data-i18n="public.anyTime"></option>
+    <option value="morning" data-i18n="public.morning"></option>
+    <option value="afternoon" data-i18n="public.afternoon"></option>
+    <option value="evening" data-i18n="public.evening"></option>
+   </select>
+   <label for="f_lang" data-i18n="public.langContact"></label>
+   <select id="f_lang" name="preferred_language">
+    <option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option>
+   </select>
+   <label class="hp" style="position:absolute;inset-inline-start:-9999px;opacity:0" for="f_website">اترك هذا الحقل فارغاً<input id="f_website" name="website" tabindex="-1" autocomplete="off"></label>
+   <label class="form-check" style="margin-top:14px"><input name="consent" type="checkbox" required><span data-i18n="public.consent"></span></label>
+   <div id="formMsg" class="msg hidden" role="status"></div>
+   <button type="submit" class="btn btn-primary btn-block" id="sendBtn" style="margin-top:14px" data-i18n="public.send"></button>
+  </form>
+ </section>
+</div>
+</main>
+<footer class="site-footer" style="padding:18px 0;text-align:center"><span data-i18n="public.poweredBy"></span> · <a href="index.html" data-i18n="nav.home"></a></footer>
+<div class="toast-stack" id="toastStack" aria-live="polite"></div>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/supabase-loader.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/core.js"></script>
+<script src="assets/js/pages/public-school.js"></script>
+</body>
+</html>

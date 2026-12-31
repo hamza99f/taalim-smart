@@ -5,9 +5,24 @@ services:
     buildCommand: ""
     staticPublishPath: ./site
     routes:
-      - type: rewrite
+      - type: redirect
         source: /dashboard
-        destination: /Taalim_Smart_AI_Connected.html
+        destination: /dashboard.html
+      - type: redirect
+        source: /login
+        destination: /login.html
+      - type: redirect
+        source: /register
+        destination: /register.html
+      - type: redirect
+        source: /register-institution
+        destination: /register-institution.html
+      - type: redirect
+        source: /student
+        destination: /student.html
+      - type: redirect
+        source: /profile
+        destination: /profile.html
       - type: rewrite
         source: /public
         destination: /Taalim_Smart_AI_Public.html

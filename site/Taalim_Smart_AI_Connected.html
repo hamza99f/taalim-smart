@@ -1,91 +1,16 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Taalim Smart AI</title>
-<script>
-window.__supabaseReady = new Promise((resolve, reject) => {
-  const sources = [
-    "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",
-    "https://unpkg.com/@supabase/supabase-js@2"
-  ];
-  const load = (index) => {
-    if (window.supabase && window.supabase.createClient) return resolve();
-    if (index >= sources.length) return reject(new Error("Supabase SDK unavailable"));
-    const script = document.createElement("script");
-    script.src = sources[index];
-    script.async = true;
-    script.onload = () => {
-      if (window.supabase && window.supabase.createClient) resolve();
-      else load(index + 1);
-    };
-    script.onerror = () => load(index + 1);
-    document.head.appendChild(script);
-  };
-  load(0);
-});
-</script>
-<style>
-:root{font-family:Tahoma,Arial,sans-serif;color:#182544;background:#f4f6fc;--navy:#14213d;--blue:#4966df;--violet:#7956c8;--muted:#77839b;--line:#e7ebf4;--soft:#f7f8fd}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 90% 0%,#edf0ff 0,transparent 32%),#f4f6fc;color:#182544}header{position:relative;overflow:hidden;background:linear-gradient(118deg,#101b34 0%,#263e78 58%,#7052b6 100%);color:white;padding:30px max(5%,calc((100% - 1160px)/2));box-shadow:0 12px 35px #17264b1a}header:after{content:"";position:absolute;width:260px;height:260px;border:1px solid #ffffff20;border-radius:50%;left:-75px;top:-145px;box-shadow:0 0 0 28px #ffffff08,0 0 0 58px #ffffff06}header h1{margin:0 0 9px;font-size:clamp(24px,4vw,34px);letter-spacing:-.5px}header div{color:#e1e7ff;font-size:14px;line-height:1.8}main{max-width:1160px;margin:28px auto;padding:0 18px}.card{background:#fff;border:1px solid var(--line);border-radius:19px;padding:23px;margin-bottom:18px;box-shadow:0 8px 28px #182c5810}h2{font-size:19px;margin:0 0 15px;color:#1c2b4d}label{display:block;font-size:13px;font-weight:bold;margin:13px 0 7px;color:#45516c}input,select{width:100%;padding:13px 14px;border:1px solid #dce3ef;border-radius:11px;font:inherit;color:#1b2948;background:#fff;outline:none;transition:.2s}input:focus,select:focus{border-color:#7186ed;box-shadow:0 0 0 3px #4966df18}button{border:0;border-radius:11px;padding:12px 18px;font-weight:bold;background:linear-gradient(120deg,#405bd2,#7057c6);color:white;cursor:pointer;margin-top:12px;transition:transform .18s,box-shadow .18s;box-shadow:0 5px 13px #405bd225}button:hover{transform:translateY(-1px);box-shadow:0 8px 18px #405bd238}button:disabled{opacity:.6;cursor:wait;transform:none}button.alt{background:#eef1ff;color:#4056b5;box-shadow:none}button.danger{background:#fff0f0;color:#a22;box-shadow:none}form{max-width:620px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}.metric{position:relative;overflow:hidden;background:linear-gradient(145deg,#fafbff,#f1f4ff);border:1px solid #e6eaf7;border-radius:15px;padding:18px}.metric:after{content:"";position:absolute;width:76px;height:76px;border-radius:50%;background:#dce4ff65;left:-28px;bottom:-40px}.metric b{display:block;font-size:29px;color:#344fb5;margin-bottom:5px}.metric span{font-size:13px;color:#66738d}.muted{color:var(--muted);font-size:13px;line-height:1.8}.hidden{display:none!important}.msg{padding:12px 14px;background:#eef4ff;border:1px solid #e1e9ff;border-radius:11px;margin:13px 0;font-size:13px;white-space:pre-wrap;color:#344b8c}.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.row>*{flex:1;min-width:130px}table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;min-width:700px}td,th{text-align:right;padding:13px 12px;border-bottom:1px solid #edf0f6}th{color:#596783;background:#f7f8fc;font-size:12px;white-space:nowrap}tbody tr:hover{background:#fafbff}.scroll{overflow:auto;border:1px solid #edf0f6;border-radius:12px}.status{padding:5px 9px;border-radius:20px;background:#edf1ff}.card>h2:before{content:"";display:inline-block;width:5px;height:18px;border-radius:8px;background:linear-gradient(#4966df,#8b65d2);vertical-align:-4px;margin-left:9px}#app>.card:first-child{background:linear-gradient(120deg,#fff,#f7f8ff)}#publicLink{direction:ltr;text-align:left;font-size:13px}input[type=checkbox]{width:auto;accent-color:#4966df}footer{text-align:center;color:#8a94a8;padding:28px;font-size:12px}
-@media(max-width:600px){header{padding:24px 18px}main{margin:17px auto;padding:0 12px}.card{padding:17px;border-radius:15px}.row{gap:7px}.row>*{min-width:100%}.metric b{font-size:25px}button{width:100%}#copyPublicLink{width:100%}}
-</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="refresh" content="0;url=./dashboard.html">
+<title>Taalim Smart AI — لوحة المؤسسة</title>
+<link rel="canonical" href="./dashboard.html">
+<script>location.replace(new URL('./dashboard.html', location.href).href);</script>
 </head>
-<body>
-<header><h1>✦ Taalim Smart AI</h1><div>منصة إدارة المؤسسة التعليمية ومتابعة طلبات التسجيل</div></header>
-<main>
-<section id="auth" class="card">
-<h2>الدخول إلى حساب المؤسسة</h2>
-<p class="muted">أنشئ حساباً أو سجّل الدخول. استعمل بريداً إلكترونياً حقيقياً لتأكيد الحساب إذا طلب Supabase ذلك.</p>
-<div class="grid"><div><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="email" required></div><div><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password" minlength="6" required></div></div>
-<div class="row"><button id="loginBtn" type="button">تسجيل الدخول</button><button id="signupBtn" type="button" class="alt">إنشاء حساب جديد</button><button id="resendBtn" type="button" class="alt">إعادة إرسال رسالة التأكيد</button></div><div id="authMsg" class="msg hidden"></div>
-</section>
-<section id="orgSetup" class="card hidden">
-<h2>إنشاء مساحة المؤسسة</h2><p class="muted">أدخل معلومات المؤسسة. سيتم ربط الحساب بها كمالك.</p>
-<label>اسم المؤسسة</label><input id="orgName" placeholder="مثال: مركز النجاح">
-<div class="grid"><div><label>المدينة</label><input id="orgCity" placeholder="برشيد"></div><div><label>الهاتف</label><input id="orgPhone" placeholder="05..."></div></div>
-<label>البريد المهني</label><input id="orgEmail" type="email">
-<button id="createOrgBtn">إنشاء المؤسسة</button><div id="orgMsg" class="msg hidden"></div>
-</section>
-<section id="app" class="hidden">
-<div class="card"><div class="row"><div><h2 id="orgTitle">لوحة المؤسسة</h2><div id="userEmail" class="muted"></div></div><button id="logoutBtn" class="alt">تسجيل الخروج</button></div></div>
-<div class="card"><h2>رابط التسجيل الخاص بمؤسستك</h2><p class="muted">شارك هذا الرابط مع الطلاب والمهتمين حتى يرسلوا طلباتهم مباشرة إلى لوحة المؤسسة.</p><input id="publicLink" readonly><button id="copyPublicLink" class="alt">نسخ رابط التسجيل</button><div id="shareMsg" class="muted">رابط التسجيل منشور عبر استضافة Taalim Smart AI. شاركه مع الطلاب بعد التأكد من اسم المؤسسة.</div></div><div class="card"><h2>ملخص المؤسسة</h2><div class="grid"><div class="metric"><b id="leadTotal">0</b><span>طلبات التسجيل</span></div><div class="metric"><b id="leadNew">0</b><span>طلبات جديدة</span></div><div class="metric"><b id="courseTotal">0</b><span>الدورات</span></div></div></div>
-<div class="card"><h2>إضافة طلب تسجيل</h2><p class="muted">هذه الإضافة مخصصة لموظفي المؤسسة المسجلين. استقبال طلبات الزوار من خارج الحساب يحتاج واجهة عامة محمية إضافية.</p>
-<div class="grid"><div><label>اسم الطالب</label><input id="leadName"></div><div><label>الهاتف</label><input id="leadPhone" inputmode="tel"></div><div><label>الدورة</label><select id="leadCourse"><option value="">بدون تحديد</option></select></div><div><label>المستوى</label><input id="leadLevel" placeholder="مبتدئ / متوسط / متقدم"></div></div>
-<label><input id="leadConsent" type="checkbox" style="width:auto"> وافق الطالب على التواصل معه</label><button id="addLeadBtn">حفظ الطلب</button><div id="leadMsg" class="msg hidden"></div></div>
-<div class="card"><h2>إضافة دورة</h2><div class="grid"><div><label>اسم الدورة</label><input id="courseName"></div><div><label>الثمن (درهم)</label><input id="coursePrice" type="number" min="0"></div></div><button id="addCourseBtn">إضافة الدورة</button><div id="courseMsg" class="msg hidden"></div><div id="courseList" class="muted"></div></div>
-<div class="card"><h2>طلبات التسجيل</h2><div class="grid"><div><label for="leadSearch">بحث بالاسم أو الهاتف</label><input id="leadSearch" type="search" placeholder="اكتب اسم الطالب أو رقم الهاتف"></div><div><label for="leadStatusFilter">تصفية حسب الحالة</label><select id="leadStatusFilter"><option value="">كل الحالات</option><option value="new">جديد</option><option value="contact_needed">يحتاج اتصال</option><option value="contacted">تم التواصل</option><option value="enrolled">تم التسجيل</option><option value="not_interested">غير مهتم</option></select></div></div><p id="leadCountLabel" class="muted"></p><div class="scroll"><table><thead><tr><th>الاسم</th><th>الهاتف</th><th>الدورة</th><th>المستوى</th><th>الحالة</th><th>التاريخ</th><th>حذف</th></tr></thead><tbody id="leadRows"></tbody></table></div></div>
-</section>
-</main><footer>Taalim Smart AI · النسخة المتصلة بقاعدة Supabase</footer>
-<script>
-window.__supabaseReady.then(() => {
-const SUPABASE_URL='https://joixktocuvosaophirnw.supabase.co';
-const SUPABASE_KEY='sb_publishable_Y077fWMObr3Q3X1mSI5fIA_dH1YX0kq';
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let currentUser=null, orgId=null, courses=[], allLeads=[];
-const $=id=>document.getElementById(id);
-function note(id,msg){$(id).textContent=msg;$(id).classList.remove('hidden')}
-function show(id,on){$(id).classList.toggle('hidden',!on)}
-async function refreshSession(){const {data:{session}}=await db.auth.getSession();currentUser=session?.user||null;show('auth',!currentUser);show('orgSetup',false);show('app',false);if(currentUser){$('userEmail').textContent=currentUser.email||'';await loadOrg()}}
-async function loadOrg(){const {data,error}=await db.from('organization_members').select('organization_id,role').eq('user_id',currentUser.id).limit(1).maybeSingle();if(error){show('orgSetup',true);note('orgMsg','تعذر تحميل المؤسسة: '+error.message);return}if(!data){show('orgSetup',true);return}orgId=data.organization_id;const {data:org,error:oe}=await db.from('organizations').select('name,slug').eq('id',orgId).single();if(oe){note('orgMsg',oe.message);show('orgSetup',true);return}$('orgTitle').textContent=org.name;const publicPage=new URL('./Taalim_Smart_AI_Public.html',window.location.href);publicPage.searchParams.set('slug',org.slug);$('publicLink').value=publicPage.toString();show('app',true);await loadDashboard()}
-async function loadDashboard(){const [l,c]=await Promise.all([db.from('leads').select('id,full_name,phone,current_level,status,created_at,course_id').eq('organization_id',orgId).order('created_at',{ascending:false}),db.from('courses').select('id,name,price').eq('organization_id',orgId).order('created_at',{ascending:false})]);if(l.error){note('leadMsg','خطأ تحميل الطلبات: '+l.error.message);return}if(c.error){note('courseMsg','خطأ تحميل الدورات: '+c.error.message);return}courses=c.data||[];allLeads=l.data||[];$('leadTotal').textContent=allLeads.length;$('leadNew').textContent=allLeads.filter(x=>x.status==='new').length;$('courseTotal').textContent=courses.length;$('leadCourse').innerHTML='<option value="">بدون تحديد</option>'+courses.map(x=>'<option value="'+x.id+'">'+escapeHtml(x.name)+'</option>').join('');$('courseList').textContent=courses.map(x=>x.name+(x.price?' — '+x.price+' درهم':'')).join(' · ')||'لا توجد دورات بعد';const names=Object.fromEntries(courses.map(x=>[x.id,x.name]));renderLeadRows(names);$('leadSearch').oninput=()=>renderLeadRows(names);$('leadStatusFilter').onchange=()=>renderLeadRows(names);}
-function renderLeadRows(names){const q=($('leadSearch')?.value||'').trim().toLocaleLowerCase();const status=$('leadStatusFilter')?.value||'';const filtered=allLeads.filter(x=>(!status||x.status===status)&&(!q||String(x.full_name||'').toLocaleLowerCase().includes(q)||String(x.phone||'').toLocaleLowerCase().includes(q)));$('leadCountLabel').textContent='عرض '+filtered.length+' من أصل '+allLeads.length+' طلب';$('leadRows').innerHTML=filtered.map(x=>'<tr><td>'+escapeHtml(x.full_name)+'</td><td dir="ltr">'+escapeHtml(x.phone)+'</td><td>'+escapeHtml(names[x.course_id]||'—')+'</td><td>'+escapeHtml(x.current_level||'—')+'</td><td><select data-status="'+x.id+'">'+[['new','جديد'],['contact_needed','يحتاج اتصال'],['contacted','تم التواصل'],['enrolled','تم التسجيل'],['not_interested','غير مهتم']].map(([v,t])=>'<option value="'+v+'" '+(x.status===v?'selected':'')+'>'+t+'</option>').join('')+'</select></td><td>'+new Date(x.created_at).toLocaleDateString('ar-MA')+'</td><td><button class="danger" data-delete="'+x.id+'">حذف</button></td></tr>').join('');document.querySelectorAll('[data-status]').forEach(el=>el.addEventListener('change',async()=>{const {error}=await db.from('leads').update({status:el.value,updated_at:new Date().toISOString()}).eq('id',el.dataset.status).eq('organization_id',orgId);if(error)alert(error.message);else await loadDashboard()}));document.querySelectorAll('[data-delete]').forEach(el=>el.addEventListener('click',async()=>{if(!confirm('حذف هذا الطلب؟'))return;const {error}=await db.from('leads').delete().eq('id',el.dataset.delete).eq('organization_id',orgId);if(error)alert(error.message);else await loadDashboard()}))}
-function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function validAuth(){const email=$('email').value.trim(),password=$('password').value;if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){note('authMsg','دخل بريد إلكتروني صحيح أولاً.');$('email').focus();return false}if(password.length<6){note('authMsg','كلمة المرور خاصها تكون 6 أحرف على الأقل.');$('password').focus();return false}return true}
-$('loginBtn').onclick=async()=>{if(!validAuth())return;$('loginBtn').disabled=true;try{const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){const code=error.code||error.status;if(code==='invalid_credentials')note('authMsg','البريد أو كلمة المرور غير صحيحة، أو لم يتم تأكيد البريد بعد. افتح رسالة التأكيد أولاً ثم حاول الدخول.');else note('authMsg','تعذر الدخول: '+error.message)}else await refreshSession()}catch(e){note('authMsg','وقع مشكل في الاتصال. عاود المحاولة.')}finally{$('loginBtn').disabled=false}};
-$('signupBtn').onclick=async()=>{if(!validAuth())return;$('signupBtn').disabled=true;try{const {data,error}=await db.auth.signUp({email:$('email').value.trim(),password:$('password').value});if(error){if(error.code==='over_email_send_rate_limit'||error.status===429)note('authMsg','وصلنا حد إرسال رسائل التأكيد. لا تعاود إنشاء الحساب؛ انتظر دقيقة وافتح رسالة التأكيد التي وصلتك (وتحقق من Spam).');else note('authMsg','تعذر إنشاء الحساب: '+error.message)}else if(data.session){await refreshSession()}else note('authMsg','تم إنشاء الحساب. افتح رسالة التأكيد في بريدك الإلكتروني، ثم ارجع وسجّل الدخول. لا تنشئ حساباً جديداً مرة أخرى.')}catch(e){note('authMsg','وقع مشكل في الاتصال. عاود المحاولة.')}finally{$('signupBtn').disabled=false}};
-$('resendBtn').onclick=async()=>{const email=$('email').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){note('authMsg','اكتب نفس البريد الإلكتروني الذي سجلت به أولاً.');$('email').focus();return}$('resendBtn').disabled=true;try{const {error}=await db.auth.resend({type:'signup',email});if(error){if(error.code==='over_email_send_rate_limit'||error.status===429)note('authMsg','خاصك تنتظر قليلاً قبل إعادة إرسال رسالة التأكيد.');else note('authMsg','تعذر إرسال التأكيد: '+error.message)}else note('authMsg','تم طلب إعادة إرسال رسالة التأكيد. تحقق من البريد الوارد وSpam.')}catch(e){note('authMsg','تعذر الاتصال. حاول لاحقاً.')}finally{$('resendBtn').disabled=false}};
-$('createOrgBtn').onclick=async()=>{const btn=$('createOrgBtn');const name=$('orgName').value.trim();if(name.length<2){note('orgMsg','اكتب اسم المؤسسة (حرفان على الأقل).');$('orgName').focus();return}const email=$('orgEmail').value.trim();if(email&&!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){note('orgMsg','البريد المهني غير صحيح. صححه أو اتركه فارغاً.');$('orgEmail').focus();return}btn.disabled=true;btn.textContent='جاري إنشاء المؤسسة...';note('orgMsg','كنتحقق من الحساب ونحفظ معلومات المؤسسة...');try{const {data:{session},error:sessionError}=await db.auth.getSession();if(sessionError)throw sessionError;if(!session?.user){show('orgSetup',false);show('auth',true);note('authMsg','خاصك تسجل الدخول بحساب مؤكّد قبل إنشاء المؤسسة.');return}const {data,error}=await db.rpc('create_organization',{org_name:name,org_city:$('orgCity').value.trim()||null,org_phone:$('orgPhone').value.trim()||null,org_email:email||null});if(error){note('orgMsg','ما قدرناش ننشئو المؤسسة: '+(error.message||'خطأ غير معروف')+(error.code?' ['+error.code+']':''));return}if(!data)throw new Error('لم يرجع النظام معرّف المؤسسة بعد الحفظ.');orgId=typeof data==='string'?data:(data.id||data.create_organization||data[0]?.create_organization);if(!orgId)throw new Error('تم تنفيذ الطلب ولكن لم نستطع قراءة معرّف المؤسسة.');note('orgMsg','تم إنشاء المؤسسة بنجاح. كنحمّلو لوحة التحكم...');await loadOrg();}catch(e){note('orgMsg','وقع خطأ أثناء إنشاء المؤسسة: '+(e?.message||String(e)))}finally{btn.disabled=false;btn.textContent='إنشاء المؤسسة'}};
-$('addCourseBtn').onclick=async()=>{const name=$('courseName').value.trim();if(!name)return note('courseMsg','اكتب اسم الدورة.');const price=$('coursePrice').value;const {error}=await db.from('courses').insert({organization_id:orgId,name,price:price===''?null:Number(price),currency:'MAD'});if(error)note('courseMsg',error.message);else{$('courseName').value='';$('coursePrice').value='';note('courseMsg','تم حفظ الدورة.');await loadDashboard()}};
-$('addLeadBtn').onclick=async()=>{const name=$('leadName').value.trim(),phone=$('leadPhone').value.trim();if(!name||!phone)return note('leadMsg','الاسم والهاتف مطلوبان.');if(!$('leadConsent').checked)return note('leadMsg','خاص موافقة الطالب قبل حفظ بيانات التواصل.');const {error}=await db.from('leads').insert({organization_id:orgId,course_id:$('leadCourse').value||null,full_name:name,phone,current_level:$('leadLevel').value.trim(),consent:true,consent_at:new Date().toISOString(),source:'dashboard'});if(error)note('leadMsg','تعذر الحفظ: '+error.message);else{$('leadName').value='';$('leadPhone').value='';$('leadLevel').value='';$('leadConsent').checked=false;note('leadMsg','تم حفظ الطلب في قاعدة البيانات.');await loadDashboard()}};
-$('copyPublicLink').onclick=async()=>{try{await navigator.clipboard.writeText($('publicLink').value);note('shareMsg','تم نسخ رابط التسجيل. يمكنك مشاركته مع الطلاب.')}catch(e){$('publicLink').select();note('shareMsg','حدد الرابط وانسخه يدوياً.')}};
-$('logoutBtn').onclick=async()=>{await db.auth.signOut();orgId=null;await refreshSession()};
-db.auth.onAuthStateChange(()=>{setTimeout(refreshSession,0)});refreshSession();
-}).catch(() => {
-  const message = document.getElementById('authMsg');
-  if (message) {
-    message.textContent = 'تعذر تحميل مكتبة الاتصال. تحقق من الإنترنت ثم أعد تحميل الصفحة.';
-    message.classList.remove('hidden');
-  }
-});
-</script></body></html>
+<body style="font-family:Tahoma,Arial,sans-serif;background:#f5f7fc;color:#17233f;text-align:center;padding:48px 18px">
+<h1>Taalim Smart AI</h1>
+<p>جاري فتح لوحة المؤسسة...</p>
+<p><a href="./dashboard.html">اضغط هنا لفتح لوحة التحكم</a></p>
+</body>
+</html>

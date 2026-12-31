@@ -5,3 +5,33 @@
 
 [build.processing]
   skip_processing = false
+
+[[redirects]]
+  from = "/dashboard"
+  to = "/dashboard.html"
+  status = 301
+
+[[redirects]]
+  from = "/login"
+  to = "/login.html"
+  status = 301
+
+[[redirects]]
+  from = "/register"
+  to = "/register.html"
+  status = 301
+
+[[redirects]]
+  from = "/register-institution"
+  to = "/register-institution.html"
+  status = 301
+
+[[redirects]]
+  from = "/student"
+  to = "/student.html"
+  status = 301
+
+[[redirects]]
+  from = "/profile"
+  to = "/profile.html"
+  status = 301

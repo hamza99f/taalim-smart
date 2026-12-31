@@ -1,1 +1,54 @@
-# taalim-smart
+# Taalim Smart AI
+
+منصة ويب لإدارة المؤسسات التعليمية ومراكز اللغات والتكوين، متصلة بمشروع Supabase حالي.
+Plateforme web de gestion des établissements d'enseignement et de formation, connectée à Supabase.
+
+## Architecture
+
+- **Static client (no build step)**: `site/` is published as the web root on GitHub Pages
+  (`https://hamza99f.github.io/taalim-smart/`), Netlify (`base = "site"`) and Render (`./site`).
+- **Shared design system**: `site/assets/css/app.css` (RTL-first, responsive, bilingual AR/FR).
+- **Shared runtime**: `site/assets/js/config.js`, `supabase-loader.js`, `i18n.js`, `core.js`.
+- **Page logic**: `site/assets/js/pages/*.js`.
+- **Backend**: existing Supabase Auth + Postgres (RLS) + Edge Function `public-school`.
+- **Migrations**: `supabase/migrations/` (safe, idempotent; must be applied by the owner).
+
+## Pages
+
+| Route | Purpose |
+| --- | --- |
+| `index.html` | Home / landing |
+| `about.html` | About |
+| `services.html` | Services |
+| `login.html` | Email/password login |
+| `register.html` | User registration + confirmation resend |
+| `reset-password.html` | Password recovery and update |
+| `register-institution.html` | Institution registration (owner-linked) |
+| `dashboard.html` | Protected institution dashboard (stats, courses, leads, settings) |
+| `student.html` | Student portal: institution lookup & public registration links |
+| `Taalim_Smart_AI_Public.html?slug=...` | Public institution courses & lead form (Edge Function) |
+| `profile.html` | Protected profile & password management |
+| `contact.html` | Contact form (requires `contact_messages` migration) |
+| `help.html` | Searchable FAQ |
+| `privacy.html`, `terms.html` | Legal pages (AR/FR) |
+| `404.html` | Not-found page |
+
+Legacy `/Taalim_Smart_AI_Connected.html`, root `Taalim_Smart_AI_Connected.html`, root
+`Taalim_Smart_AI_Public.html` and `/site/*` paths redirect to the current pages so existing links work.
+`Taalim_Smart_AI_Demo_v2.html` is an offline prototype kept for reference only and is not linked from the platform.
+
+## Local development & tests
+
+```bash
+python3 scripts/validate.py           # JS syntax, local links, secrets, required controls
+npm ci                                # installs jsdom for DOM interaction tests
+npm test                              # runs tests/app.test.mjs (Node test runner)
+python3 -m http.server 8080 --directory site   # local preview at http://localhost:8080
+```
+
+## Security
+
+- Only the Supabase **publishable** key is in `site/assets/js/config.js`; no server-side credentials are committed.
+- All dashboard queries are scoped by `organization_id` and protected by Supabase RLS.
+- `next` redirects are validated against the site origin; user content is escaped before HTML rendering.
+- See `supabase/README.md` for the migration and dashboard settings that require owner action.
