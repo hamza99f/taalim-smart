@@ -46,7 +46,7 @@ for filename in FILES:
     if not path.exists():
         raise SystemExit(f"Missing required file: {filename}")
     source = path.read_text(encoding="utf-8")
-    if re.search(r"\\bservice_role\\b|sb_secret_[A-Za-z0-9_-]+|SUPABASE_SERVICE_ROLE_KEY", source, re.I):
+    if re.search(r"\bservice_role\b|sb_secret_[A-Za-z0-9_-]+|SUPABASE_SERVICE_ROLE_KEY", source, re.I):
         raise SystemExit(f"Possible server secret found in client file: {filename}")
     parser = Document()
     parser.feed(source)
