@@ -143,7 +143,7 @@ jobs:
         run: |
           set -e
           APK_DEBUG=android/app/build/outputs/apk/debug/app-debug.apk
-          APK_RELEASE=android/app/build/outputs/apk/release/app-release.apk
+          APK_RELEASE=$(ls android/app/build/outputs/apk/release/*.apk 2>/dev/null | head -1 || true)
           AAB_RELEASE=android/app/build/outputs/bundle/release/app-release.aab
           for f in "$APK_DEBUG" "$AAB_RELEASE"; do
             test -s "$f" || { echo "::error::Missing build output $f"; exit 1; }
@@ -152,13 +152,15 @@ jobs:
           # A debug APK must be a valid, signed, installable package.
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$BT/apksigner" verify --verbose "$APK_DEBUG" | head -20
-          if [ -f "$APK_RELEASE" ]; then
-            echo "release APK present: $(stat -c%s "$APK_RELEASE") bytes"
+          if [ -n "$APK_RELEASE" ] && [ -s "$APK_RELEASE" ]; then
+            echo "release APK: $APK_RELEASE -> $(stat -c%s "$APK_RELEASE") bytes"
             if [ "${{ steps.signing.outputs.signing }}" = "true" ]; then
               "$BT/apksigner" verify --print-certs "$APK_RELEASE" | head -8
             else
               echo "::warning::Release APK/AAB are unsigned (no signing secrets)."
             fi
+          else
+            echo "::warning::Gradle produced no release APK (assembleRelease output missing)."
           fi
           unzip -l "$AAB_RELEASE" | grep -E "base/manifest|BundleConfig" | head -5
           (cd android/app/build/outputs && sha256sum apk/debug/app-debug.apk bundle/release/app-release.aab > /tmp/SHA256SUMS && cat /tmp/SHA256SUMS)
@@ -168,8 +170,16 @@ jobs:
           mkdir -p dist
           cp android/app/build/outputs/apk/debug/app-debug.apk "dist/taalim-smart-${ANDROID_VERSION_NAME}-debug.apk"
           cp android/app/build/outputs/bundle/release/app-release.aab "dist/taalim-smart-${ANDROID_VERSION_NAME}.aab"
-          if [ -f android/app/build/outputs/apk/release/app-release.apk ]; then
-            cp android/app/build/outputs/apk/release/app-release.apk "dist/taalim-smart-${ANDROID_VERSION_NAME}-release-unsigned-or-signed.apk"
+          RELEASE_APK=$(ls android/app/build/outputs/apk/release/*.apk 2>/dev/null | head -1 || true)
+          if [ -n "$RELEASE_APK" ] && [ -s "$RELEASE_APK" ]; then
+            case "$RELEASE_APK" in
+              *unsigned*) SUFFIX="release-unsigned" ;;
+              *) SUFFIX="release-signed" ;;
+            esac
+            cp "$RELEASE_APK" "dist/taalim-smart-${ANDROID_VERSION_NAME}-${SUFFIX}.apk"
+            echo "Collected release APK as taalim-smart-${ANDROID_VERSION_NAME}-${SUFFIX}.apk"
+          else
+            echo "::warning::No release APK output collected."
           fi
           (cd dist && sha256sum * > SHA256SUMS && cat SHA256SUMS)
 
@@ -197,9 +207,9 @@ jobs:
           - Release signing: **${SIGNED}**
 
           ### Files
-          - \`taalim-smart-${ANDROID_VERSION_NAME}-debug.apk\` — installable test build (debug key, app id \`com.hamza99f.taalimsmart.debug\`).
-          - \`taalim-smart-${ANDROID_VERSION_NAME}.aab\` — Play Store bundle output.
-          - \`taalim-smart-${ANDROID_VERSION_NAME}-release-unsigned-or-signed.apk\` — release APK.
+          - \`*-debug.apk\` — installable test build (debug key, app id \`com.hamza99f.taalimsmart.debug\`).
+          - \`*.aab\` — Play Store bundle output (unsigned until signing secrets exist).
+          - \`*-release-*.apk\` — release APK built from the same sources.
           - \`SHA256SUMS\` — checksums.
 
           ### Sizes and checksums

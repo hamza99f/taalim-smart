@@ -224,6 +224,30 @@ test('language switcher localises titles and direction on every public page', as
   }
 });
 
+test('privacy policy covers the Google Play requirements in Arabic and French', async () => {
+  const { document, click } = await loadPage('privacy.html');
+  const arText = [...document.querySelectorAll('[data-lang-only="ar"]')].map((el) => el.textContent).join(' ');
+  assert.match(arText, /Supabase/, 'AR discloses the processor');
+  assert.match(arText, /30/, 'AR states the deletion deadline');
+  assert.match(arText, /حذف الحساب/, 'AR explains account deletion');
+  assert.match(arText, /الأطفال|القاصرين/, 'AR covers minors');
+  assert.equal(document.querySelectorAll('[data-lang-only="ar"]').length, 10, 'AR sections 1-10 present');
+  click('[data-lang="fr"]');
+  const frText = [...document.querySelectorAll('[data-lang-only="fr"]')].map((el) => el.textContent).join(' ');
+  assert.match(frText, /Supabase/, 'FR discloses the processor');
+  assert.match(frText, /30 jours/, 'FR states the deletion deadline');
+  assert.match(frText, /suppression du compte/i, 'FR explains account deletion');
+  assert.match(frText, /mineurs/i, 'FR covers minors');
+  assert.equal(document.querySelectorAll('[data-lang-only="fr"]').length, 10, 'FR sections 1-10 present');
+});
+
+test('profile exposes the Google Play account-deletion action', async () => {
+  const { document } = await loadPage('profile.html', { loggedIn: true });
+  const btn = document.getElementById('profileDeleteBtn');
+  assert.ok(btn, 'deletion button rendered');
+  assert.match(btn.textContent, /حذف/, 'button is labelled in Arabic');
+});
+
 test('every page is mobile-ready and structurally valid', () => {
   for (const page of PAGES) {
     const html = fs.readFileSync(path.join(SITE, page), 'utf8');
