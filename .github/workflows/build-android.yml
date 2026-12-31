@@ -51,8 +51,49 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Configure Android SDK
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          if [ ! -d "$SDK/cmdline-tools/latest" ]; then
+            echo "No usable preinstalled SDK at $SDK — downloading command line tools"
+            SDK="$HOME/android-sdk"
+            mkdir -p "$SDK/cmdline-tools"
+            curl -fsSL -o /tmp/cmdline-tools.zip https://dl.google.com/android/repository/commandlinetools-linux-12700392_latest.zip
+            unzip -q /tmp/cmdline-tools.zip -d "$SDK/cmdline-tools"
+            mv "$SDK/cmdline-tools/cmdline-tools" "$SDK/cmdline-tools/latest"
+          fi
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          echo "$SDK/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$SDK/platform-tools" >> "$GITHUB_PATH"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          echo "SDK: $SDK"
+          echo "platforms: $(ls "$SDK/platforms" 2>/dev/null | tr '\n' ' ' || echo none)"
+          echo "build-tools: $(ls "$SDK/build-tools" 2>/dev/null | tr '\n' ' ' || echo none)"
+
+      - name: Ensure SDK platform 36 and build tools
+        run: |
+          SDK="${ANDROID_HOME}"
+          want_platform="platforms;android-36"
+          want_build_tools="build-tools;36.0.0"
+          has_platform=$(ls "$SDK/platforms" 2>/dev/null | grep -cx "android-36" || true)
+          need="platform-tools"
+          if [ "$has_platform" = "0" ]; then need="$need $want_platform"; fi
+          if [ ! -d "$SDK/build-tools/36.0.0" ]; then
+            if "$SDK/cmdline-tools/latest/bin/sdkmanager" --list 2>/dev/null | grep -q "build-tools;36.0.0"; then
+              need="$need $want_build_tools"
+            fi
+          fi
+          echo "Installing: $need"
+          set +e
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --install $need
+          status=$?
+          set -e
+          if [ $status -ne 0 ]; then
+            echo "::warning::sdkmanager could not install every requested package; relying on preinstalled components"
+          fi
+          ls "$SDK/platforms" | tail -5
 
       - name: Make Gradle wrapper executable
         run: chmod +x android/gradlew
