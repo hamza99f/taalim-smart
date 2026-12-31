@@ -8,6 +8,8 @@ document.addEventListener('DOMContentLoaded', function () {
   var btn = T.$('resetBtn');
   var updateBtn = T.$('updateBtn');
   var hadCode = new URLSearchParams(location.search).has('code');
+  var pending = T.getPendingEmail();
+  if (pending && T.$('resetEmail') && !T.$('resetEmail').value) T.$('resetEmail').value = pending;
 
   function showUpdate() {
     requestForm.classList.add('hidden');
@@ -24,6 +26,14 @@ document.addEventListener('DOMContentLoaded', function () {
       if (session) showUpdate();
     }
     if (location.hash.indexOf('access_token=') >= 0 || location.hash.indexOf('type=recovery') >= 0) showUpdate();
+    if (location.hash.indexOf('error_description=') >= 0) {
+      var desc = new URLSearchParams(location.hash.replace(/^#/, '')).get('error_description') || '';
+      T.showMsg(msg, decodeURIComponent(desc.replace(/\+/g, ' ')) || T.t('auth.resetExpired'), 'err');
+      showUpdate();
+    }
+    if (new URLSearchParams(location.search).get('error') === 'access_denied') {
+      T.showMsg(msg, T.t('auth.resetExpired'), 'err');
+    }
   });
 
   requestForm.addEventListener('submit', async function (e) {
@@ -61,6 +71,8 @@ document.addEventListener('DOMContentLoaded', function () {
       if (res.error) return T.showMsg(msg, T.errText(res.error), 'err');
       T.showMsg(msg, T.t('auth.passwordUpdated'), 'ok');
       updateForm.reset();
+      try { await T.supabase().auth.signOut(); } catch (e) {}
+      setTimeout(function () { location.replace(T.config.page('login.html') + '?reset=1'); }, 1200);
     } catch (err) {
       T.showMsg(msg, T.errText(err), 'err');
     } finally {

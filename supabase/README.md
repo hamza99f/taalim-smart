@@ -23,7 +23,8 @@ Supabase Edge Function environment variables.
 
 `migrations/20261231000001_extend_institution_and_contact.sql` is idempotent and non-destructive:
 
-1. Adds optional columns to `organizations`: `institution_type`, `address`, `description`, `logo_url`, `updated_at`.
+1. Adds optional columns to `organizations`: `institution_type`, `address`, `description`, `logo_url`, `updated_at`;
+   optional `courses.description` and `leads.updated_at` are added when those tables exist.
 2. Adds uniquely named RLS policies for member read / owner-admin update of `organizations`, and self-read of `organization_members` (existing policies are not dropped).
 3. Adds indexes on `leads`, `courses`, `organization_members`.
 4. Creates `contact_messages` with RLS (insert allowed, read restricted to service role).
@@ -44,7 +45,9 @@ public registration continue to work; extended institution fields, logos and con
 2. **Authentication → Email**: confirm whether *Confirm email* is enabled; set the site URL to
    `https://hamza99f.github.io/taalim-smart/` and customize confirmation / recovery templates.
 3. **Authentication → Providers → Email**: ensure the email provider is enabled.
-4. **Edge Function `public-school`**: verify it is deployed and that its server-side secrets are set in
+4. **Authentication → Logs → SMTP errors**: confirm the Gmail SMTP connection/auth/limits — see
+   `docs/EMAIL_DELIVERY.md`. Add `https://hamza99f.github.io/taalim-smart/**` to Redirect URLs.
+5. **Edge Function `public-school`**: verify it is deployed and that its server-side secrets are set in
    Supabase (never in the repository). Confirm it accepts the fields sent by `Taalim_Smart_AI_Public.html`.
-5. **Database → Policies**: after applying the migration, run a two-account test to confirm organization A
+6. **Database → Policies**: after applying the migration, run a two-account test to confirm organization A
    cannot read or modify organization B's `leads`, `courses` or `organizations` rows.

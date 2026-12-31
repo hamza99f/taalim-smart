@@ -25,11 +25,15 @@ The database was not directly accessible from the development sandbox. Before pr
 2. Add the deployed origin to **Authentication → URL Configuration → Redirect URLs**:
    `https://hamza99f.github.io/taalim-smart/**` (plus Netlify/Render origins if used).
 3. Verify the `public-school` Edge Function is deployed with its server-side secrets.
-4. Verify RLS by testing two separate institution accounts.
+4. Configure **Authentication → Emails → SMTP** and **URL Configuration** exactly as described in
+   [docs/EMAIL_DELIVERY.md](docs/EMAIL_DELIVERY.md), then send one controlled test and record the four
+   evidence states. Email delivery cannot be verified from this repository.
+5. Verify RLS by testing two separate institution accounts.
 
 ## Deployment steps for this branch
 
 1. Open a pull request from `arena/1b0fa9f8-taalim-smart` to `main` (do not force-push `main`).
 2. After CI passes, merge the PR; the Pages workflow publishes `./site` automatically.
 3. Verify `https://hamza99f.github.io/taalim-smart/` and the `/login.html`, `/register.html`,
-   `/register-institution.html`, `/dashboard.html`, `/student.html` and `404.html` routes.
+   `/confirm-email.html`, `/register-institution.html`, `/dashboard.html`, `/student.html` and `404.html` routes.
+4. Confirm the browser tab, header, footer and metadata all display **Taalim Smart** (no "AI").

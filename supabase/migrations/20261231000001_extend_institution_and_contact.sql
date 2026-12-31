@@ -1,4 +1,4 @@
--- Taalim Smart AI — idempotent, non-destructive migration
+-- Taalim Smart — idempotent, non-destructive migration
 -- Date: 2026-12-31
 -- Purpose:
 --   1. Add optional institution profile columns used by register-institution.html / dashboard.html.
@@ -36,6 +36,23 @@ begin
   if not exists (select 1 from information_schema.columns
                  where table_schema = 'public' and table_name = 'organizations' and column_name = 'updated_at') then
     alter table public.organizations add column updated_at timestamptz not null default now();
+  end if;
+end $$;
+
+-- Optional columns used by the dashboard (course description, lead audit timestamp).
+do $$
+begin
+  if exists (select 1 from information_schema.tables
+             where table_schema = 'public' and table_name = 'courses')
+     and not exists (select 1 from information_schema.columns
+                     where table_schema = 'public' and table_name = 'courses' and column_name = 'description') then
+    alter table public.courses add column description text;
+  end if;
+  if exists (select 1 from information_schema.tables
+             where table_schema = 'public' and table_name = 'leads')
+     and not exists (select 1 from information_schema.columns
+                     where table_schema = 'public' and table_name = 'leads' and column_name = 'updated_at') then
+    alter table public.leads add column updated_at timestamptz not null default now();
   end if;
 end $$;
 

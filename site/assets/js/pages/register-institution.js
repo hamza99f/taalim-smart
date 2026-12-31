@@ -81,15 +81,22 @@ document.addEventListener('DOMContentLoaded', function () {
           email: adminEmail,
           password: adminPassword,
           options: {
-            data: { full_name: adminName },
-            emailRedirectTo: T.config.page('register-institution.html')
+            data: { full_name: adminName, account_type: 'institution' },
+            emailRedirectTo: T.confirmationRedirect()
           }
         });
         if (signUp.error) {
           return T.showMsg(msg, /rate limit|429/i.test(String(signUp.error.code || '') + signUp.error.message) ? T.t('auth.rateLimit') : T.errText(signUp.error), 'err');
         }
+        if (T.isAlreadyRegistered(signUp.data)) {
+          T.setPendingEmail(adminEmail);
+          return T.showMsgWithLink(msg, T.t('auth.emailExists'), T.t('auth.goConfirm'),
+            T.config.page('confirm-email.html') + '?email=' + encodeURIComponent(adminEmail), 'warn');
+        }
         if (!signUp.data || !signUp.data.session) {
-          return T.showMsg(msg, T.t('auth.confirmRequired'), 'ok');
+          T.setPendingEmail(adminEmail);
+          return T.showMsgWithLink(msg, T.t('auth.confirmRequired'), T.t('auth.goConfirm'),
+            T.config.page('confirm-email.html') + '?email=' + encodeURIComponent(adminEmail), 'ok');
         }
         user = signUp.data.session.user;
         await db.auth.updateUser({ data: { full_name: adminName } }).catch(function () {});

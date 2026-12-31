@@ -2,7 +2,7 @@
   "name": "taalim-smart-ai",
   "version": "2.0.0",
   "private": true,
-  "description": "Taalim Smart AI — static educational management platform connected to Supabase",
+  "description": "Taalim Smart — static educational management platform connected to Supabase",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
     "validate": "python3 scripts/validate.py"

@@ -1,4 +1,4 @@
-name: Validate Taalim Smart AI
+name: Validate Taalim Smart
 on:
   push:
     branches: [main]

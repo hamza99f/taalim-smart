@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#14213d">
+<meta name="description" content="Taalim Smart — تأكيد البريد الإلكتروني وإعادة إرسال رسالة التأكيد.">
+<title>تأكيد البريد الإلكتروني | Taalim Smart</title>
+<link rel="stylesheet" href="assets/css/app.css">
+
+</head>
+<body data-page="confirm">
+<header class="site-header">
+ <div class="container nav">
+  <a class="brand" href="index.html"><span class="logo">✦</span><span>Taalim Smart<small data-i18n="brand.sub"></small></span></a>
+  <nav class="nav-links" aria-label="Navigation">
+    <a href="index.html" data-nav="home" data-i18n="nav.home"></a>
+    <a href="about.html" data-nav="about" data-i18n="nav.about"></a>
+    <a href="services.html" data-nav="services" data-i18n="nav.services"></a>
+    <a href="help.html" data-nav="faq" data-i18n="nav.faq"></a>
+    <a href="contact.html" data-nav="contact" data-i18n="nav.contact"></a>
+  </nav>
+  <div class="nav-actions">
+   <div class="lang-switch" role="group" aria-label="Language">
+    <button type="button" data-lang="ar">العربية</button>
+    <button type="button" data-lang="fr">FR</button>
+   </div>
+   <a class="btn btn-light btn-sm" href="student.html" data-nav="student" data-i18n="nav.student"></a>
+   <a class="btn btn-white-outline btn-sm" href="login.html" data-i18n="nav.login"></a>
+   <a class="btn btn-primary btn-sm" href="register-institution.html" data-i18n="nav.institution"></a>
+   <button class="menu-toggle" id="menuToggle" type="button" aria-label="Menu" aria-expanded="false">☰</button>
+  </div>
+ </div>
+</header>
+<div class="mobile-drawer" id="mobileDrawer"><div class="drawer-panel">
+   <a href="index.html" data-nav="home" data-i18n="nav.home"></a>
+   <a href="about.html" data-nav="about" data-i18n="nav.about"></a>
+   <a href="services.html" data-nav="services" data-i18n="nav.services"></a>
+   <a href="help.html" data-nav="faq" data-i18n="nav.faq"></a>
+   <a href="contact.html" data-nav="contact" data-i18n="nav.contact"></a>
+   <a href="student.html" data-nav="student" data-i18n="nav.student"></a>
+   <a href="login.html" data-nav="login" data-i18n="nav.login"></a>
+   <a href="register.html" data-nav="register" data-i18n="nav.register"></a>
+   <a href="register-institution.html" data-nav="inst" data-i18n="nav.institution"></a>
+   <a href="dashboard.html" data-nav="dashboard" data-i18n="nav.dashboard"></a>
+   <a href="profile.html" data-nav="profile" data-i18n="nav.profile"></a>
+</div></div>
+<main>
+<section class="page-hero"><div class="container"><div class="nav-breadcrumb" style="color:#c8d3f5"><a href="index.html" style="color:#fff" data-i18n="nav.home"></a> / <span data-i18n="confirm.title"></span></div>
+ <h1 data-i18n="confirm.title"></h1><p data-i18n="confirm.sub"></p></div></section>
+<section class="section"><div class="container auth-shell">
+ <div class="card">
+  <h2 data-i18n="confirm.title"></h2>
+  <div id="pendingBox" class="msg hidden" role="status"><span data-i18n="confirm.pendingFor"></span> <strong id="pendingEmail">—</strong></div>
+  <form id="confirmForm" class="form" novalidate>
+   <label for="confirmEmail" data-i18n="confirm.emailLabel"></label>
+   <input id="confirmEmail" name="confirmEmail" type="email" autocomplete="email" required>
+   <div id="confirmMsg" class="msg hidden" role="alert"></div>
+   <div class="btn-row" style="margin-top:16px">
+    <button class="btn btn-primary" id="resendConfirmBtn" type="submit" data-i18n="auth.resendConfirmation"></button>
+    <a class="btn btn-secondary" href="login.html" data-i18n="auth.loginBtn"></a>
+   </div>
+   <p class="muted small" id="cooldownNote" aria-live="polite" style="margin-top:10px"></p>
+  </form>
+  <div style="margin-top:18px;border-top:1px solid var(--line);padding-top:14px">
+   <h3 class="small" style="margin-bottom:8px" data-i18n="confirm.stepsTitle"></h3>
+   <ul class="muted small" style="padding-inline-start:18px;display:grid;gap:6px">
+    <li data-i18n="confirm.step1"></li>
+    <li data-i18n="confirm.step2"></li>
+    <li data-i18n="confirm.step3"></li>
+   </ul>
+   <p class="muted small" style="margin-top:10px"><span data-i18n="confirm.alreadyConfirmed"></span> <a href="login.html" data-i18n="auth.loginBtn"></a></p>
+  </div>
+ </div>
+ <aside class="auth-aside">
+  <h2 data-i18n="auth.asideTitle"></h2><p style="color:#dfe6ff;font-size:14px" data-i18n="auth.asideText"></p>
+  <ul><li><span>✓</span><span data-i18n="auth.asideLi1"></span></li><li><span>✓</span><span data-i18n="auth.asideLi2"></span></li><li><span>✓</span><span data-i18n="auth.asideLi3"></span></li></ul>
+ </aside>
+</div></section>
+</main>
+<footer class="site-footer">
+ <div class="container footer-grid">
+  <div>
+   <a class="brand" href="index.html" style="color:#fff"><span class="logo">✦</span><span>Taalim Smart</span></a>
+   <p class="small" style="color:#aebbd8;margin-top:12px" data-i18n="footer.tagline"></p>
+  </div>
+  <div><h3 data-i18n="footer.platform"></h3>
+   <a href="about.html" data-i18n="nav.about"></a>
+   <a href="services.html" data-i18n="nav.services"></a>
+   <a href="student.html" data-i18n="nav.student"></a>
+   <a href="contact.html" data-i18n="nav.contact"></a>
+  </div>
+  <div><h3 data-i18n="footer.account"></h3>
+   <a href="login.html" data-i18n="nav.login"></a>
+   <a href="register.html" data-i18n="nav.register"></a>
+   <a href="register-institution.html" data-i18n="nav.institution"></a>
+   <a href="dashboard.html" data-i18n="nav.dashboard"></a>
+  </div>
+  <div><h3 data-i18n="footer.legal"></h3>
+   <a href="help.html" data-i18n="nav.faq"></a>
+   <a href="privacy.html" data-i18n="privacy.title"></a>
+   <a href="terms.html" data-i18n="terms.title"></a>
+  </div>
+ </div>
+ <div class="container footer-bottom">© 2026 Taalim Smart · <span data-i18n="footer.rights"></span></div>
+</footer>
+<div class="toast-stack" id="toastStack" aria-live="polite"></div>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/supabase-loader.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/core.js"></script>
+<script src="assets/js/pages/confirm-email.js"></script>
+</body>
+</html>

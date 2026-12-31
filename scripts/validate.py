@@ -1,4 +1,4 @@
-"""Static validation of the Taalim Smart AI client code.
+"""Static validation of the Taalim Smart client code.
 
 Checks:
  - no server-side secrets in browser files
@@ -113,7 +113,10 @@ def main():
                 raise SystemExit(f"Missing control #{element_id} in {file}")
 
     require_ids("site/login.html", ["loginForm", "loginBtn", "email", "password", "authMsg"])
-    require_ids("site/register.html", ["signupForm", "signupBtn", "resendBtn", "authMsg"])
+    require_ids("site/register.html", ["signupForm", "signupBtn", "resendBtn", "authMsg", "accountType"])
+    require_ids("site/confirm-email.html", ["confirmForm", "confirmEmail", "resendConfirmBtn", "confirmMsg"])
+    require_ids("site/student.html", ["lookupForm", "savedLinks", "studentAccount", "studentGuest"])
+    require_ids("site/help.html", ["faqSearch", "faqList"])
     require_ids("site/register-institution.html", ["instForm", "instBtn", "orgName", "orgType", "orgEmail",
                                                    "orgPhone", "orgCity", "orgAddress", "orgDescription",
                                                    "orgLogo", "adminName", "adminEmail", "adminPassword", "instMsg"])

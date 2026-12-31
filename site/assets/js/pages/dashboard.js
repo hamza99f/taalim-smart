@@ -167,7 +167,12 @@ document.addEventListener('DOMContentLoaded', function () {
       var db = T.supabase();
       var res = await db.from('leads').update({ status: el.value, updated_at: new Date().toISOString() })
         .eq('id', el.getAttribute('data-status')).eq('organization_id', state.orgId);
-      if (res.error) throw res.error;
+      if (res.error) {
+        // Base schema may not have updated_at (optional migration); retry with status only.
+        var fallback = await db.from('leads').update({ status: el.value })
+          .eq('id', el.getAttribute('data-status')).eq('organization_id', state.orgId);
+        if (fallback.error) throw fallback.error;
+      }
       T.toast(T.t('dash.statusUpdated'), 'ok');
       await loadData();
     } catch (err) { T.toast(T.errText(err), 'err'); await loadData(); }
@@ -211,6 +216,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (description && state.courseHasDescription) payload.description = description;
       var res = await T.supabase().from('courses').insert(payload);
       if (res.error) throw res.error;
+      if (description && !state.courseHasDescription) T.toast(T.t('dash.courseDescSkipped'), 'warn');
       T.$('courseForm').reset();
       T.showMsg('courseMsg', T.t('dash.courseSaved'), 'ok');
       await loadData();

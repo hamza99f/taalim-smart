@@ -1,4 +1,4 @@
-/* Taalim Smart AI — shared core: i18n, UI utilities, Supabase auth session management */
+/* Taalim Smart — shared core: i18n, UI utilities, Supabase auth session management */
 (function () {
   'use strict';
   var T = window.Taalim = {};
@@ -35,8 +35,41 @@
     { value: 'enrolled', key: 'dash.statusEnrolled' },
     { value: 'not_interested', key: 'dash.statusNotInterested' }
   ];
-  T.publicUrl = function (slug) {
-    return cfg.page('Taalim_Smart_AI_Public.html') + '?slug=' + encodeURIComponent(slug || '');
+  T.publicUrl = function (slug, courseId) {
+    var url = cfg.page('Taalim_Smart_AI_Public.html') + '?slug=' + encodeURIComponent(slug || '');
+    if (courseId) url += '&course=' + encodeURIComponent(courseId);
+    return url;
+  };
+  T.PENDING_EMAIL_KEY = 'taalim.pendingEmail';
+  T.RESEND_AT_KEY = 'taalim.lastResendAt';
+  T.setPendingEmail = function (email) {
+    try { sessionStorage.setItem(T.PENDING_EMAIL_KEY, String(email || '').trim()); } catch (e) {}
+  };
+  T.getPendingEmail = function () {
+    try { return sessionStorage.getItem(T.PENDING_EMAIL_KEY) || ''; } catch (e) { return ''; }
+  };
+  T.clearPendingEmail = function () {
+    try { sessionStorage.removeItem(T.PENDING_EMAIL_KEY); } catch (e) {}
+  };
+  T.confirmationRedirect = function () {
+    return cfg.page('login.html') + '?confirmed=1';
+  };
+  /* Supabase returns a user with no identities when an email is already registered
+     (anti user-enumeration). Do not tell such users a new account was created. */
+  T.isAlreadyRegistered = function (data) {
+    return !!(data && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0 && !data.session);
+  };
+  T.isRateLimitError = function (error) {
+    var code = (error && (error.code || error.status)) || '';
+    return /rate.?limit|429|over_email_send/i.test(String(code) + ' ' + ((error && error.message) || ''));
+  };
+  T.resendConfirmation = async function (email) {
+    var db = T.supabase();
+    return db.auth.resend({
+      type: 'signup',
+      email: String(email || '').trim(),
+      options: { emailRedirectTo: T.confirmationRedirect() }
+    });
   };
 
   /* ---------- Language / i18n ---------- */
@@ -92,6 +125,21 @@
     if (type) el.classList.add(type);
     el.setAttribute('role', type === 'err' ? 'alert' : 'status');
   };
+  T.showMsgWithLink = function (id, text, linkText, href, type) {
+    var el = typeof id === 'string' ? T.$(id) : id;
+    if (!el) return;
+    el.textContent = '';
+    el.appendChild(document.createTextNode(text + ' '));
+    if (linkText && href) {
+      var a = document.createElement('a');
+      a.href = href;
+      a.textContent = linkText;
+      el.appendChild(a);
+    }
+    el.classList.remove('hidden', 'ok', 'err', 'warn');
+    if (type) el.classList.add(type);
+    el.setAttribute('role', type === 'err' ? 'alert' : 'status');
+  };
   T.clearMsg = function (id) {
     var el = typeof id === 'string' ? T.$(id) : id;
     if (!el) return;
@@ -136,7 +184,9 @@
         persistSession: true,
         autoRefreshToken: true,
         detectSessionInUrl: true,
-        flowType: 'pkce'
+        /* Implicit flow keeps email confirmation links working when opened on another
+           device or mail client, where a PKCE code verifier is not available. */
+        flowType: 'implicit'
       }
     });
     return client;
@@ -184,6 +234,7 @@
     var db = T.supabase();
     var res = await db.auth.signOut();
     try { sessionStorage.removeItem('taalim.institution'); } catch (e) {}
+    T.clearPendingEmail();
     return res;
   };
   T.getMembership = async function (userId) {
@@ -205,24 +256,33 @@
   T.redirectAfterLogin = async function () {
     var user = await T.getUser();
     if (!user) return;
+    T.clearPendingEmail();
     var next = new URLSearchParams(location.search).get('next');
-    if (next && !/login\.html|register\.html|reset-password\.html/.test(next)) {
+    if (next && !/login\.html|register\.html|register-institution\.html|reset-password\.html|confirm-email\.html/.test(next)) {
       location.replace(T.safeNext(next));
       return;
     }
     var membership = await T.getMembership(user.id).catch(function () { return null; });
-    location.replace(membership ? cfg.page('dashboard.html') : cfg.page('register-institution.html'));
+    if (membership) return location.replace(cfg.page('dashboard.html'));
+    var accountType = (user.user_metadata && user.user_metadata.account_type) || 'student';
+    location.replace(cfg.page(accountType === 'institution' ? 'register-institution.html' : 'student.html'));
   };
   T.handleAuthCallback = async function () {
     var params = new URLSearchParams(location.search);
-    if (!params.has('code')) return;
-    var db = T.supabase();
-    try {
-      await db.auth.exchangeCodeForSession(params.get('code'));
-      params.delete('code');
-      var qs = params.toString();
-      history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
-    } catch (err) { T.toast(T.errText(err), 'err'); }
+    if (params.has('code')) {
+      var db = T.supabase();
+      try {
+        await db.auth.exchangeCodeForSession(params.get('code'));
+        params.delete('code');
+        var qs = params.toString();
+        history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+      } catch (err) { T.toast(T.errText(err), 'err'); }
+    }
+    // Clear implicit-flow tokens from the URL after Supabase has processed them.
+    if (location.hash && /access_token=/.test(location.hash) && /type=(signup|magiclink|email_change|invite)/.test(location.hash)) {
+      var session = await T.getSession().catch(function () { return null; });
+      if (session) history.replaceState(null, '', location.pathname + location.search);
+    }
   };
 
   /* ---------- UI bootstrap (runs on every page) ---------- */
