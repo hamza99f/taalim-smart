@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Taalim Smart brand colours (match site/assets/css/app.css) -->
+    <color name="colorPrimary">#14213D</color>
+    <color name="colorPrimaryDark">#0E1729</color>
+    <color name="colorAccent">#2F5BEA</color>
+    <color name="taalimBackground">#F5F7FC</color>
+</resources>

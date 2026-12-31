@@ -10,6 +10,17 @@
 No build command is required: all HTML/CSS/JS files are static and served directly.
 `404.html` in `site/` handles unknown routes on GitHub Pages.
 
+## Android (Google Play)
+
+`android/` is a committed Capacitor project; `.github/workflows/build-android.yml` builds and publishes
+the debug APK, the release APK and the AAB on every push to `main` (and on demand), verifying the
+signature with `apksigner`. Signing is configured exclusively through repository secrets —
+`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
+Without them the bundle is **unsigned** and must not be uploaded.
+
+Complete instructions (keystore creation, Play Console steps, deep links, Data Safety, content rating):
+`docs/play-store/README.md`.
+
 ## Validation
 
 `.github/workflows/validate.yml` runs on pushes to `main` and on pull requests:

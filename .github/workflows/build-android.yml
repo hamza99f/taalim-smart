@@ -3,19 +3,39 @@ name: Build Taalim Smart Android
 on:
   pull_request:
   workflow_dispatch:
+    inputs:
+      version_name:
+        description: "Version name (e.g. 1.0.0)"
+        required: false
+        default: "1.0.0"
+      publish_release:
+        description: "Create a GitHub Release with the APK/AAB (main only)"
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
       - "site/**"
+      - "android/**"
       - "capacitor.config.json"
+      - "package.json"
+      - "package-lock.json"
       - ".github/workflows/build-android.yml"
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   android:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      ANDROID_VERSION_NAME: ${{ github.event.inputs.version_name || '1.0.0' }}
+      ANDROID_VERSION_CODE: ${{ github.run_number }}
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -25,13 +45,60 @@ jobs:
         with:
           node-version: 22
 
-      - name: Set up Java
+      - name: Set up Java 21
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
 
-      - name: Install existing test dependencies
+      - name: Configure Android SDK
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          if [ ! -d "$SDK/cmdline-tools/latest" ]; then
+            echo "No usable preinstalled SDK at $SDK — downloading command line tools"
+            SDK="$HOME/android-sdk"
+            mkdir -p "$SDK/cmdline-tools"
+            curl -fsSL -o /tmp/cmdline-tools.zip https://dl.google.com/android/repository/commandlinetools-linux-12700392_latest.zip
+            unzip -q /tmp/cmdline-tools.zip -d "$SDK/cmdline-tools"
+            mv "$SDK/cmdline-tools/cmdline-tools" "$SDK/cmdline-tools/latest"
+          fi
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          echo "$SDK/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$SDK/platform-tools" >> "$GITHUB_PATH"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          echo "SDK: $SDK"
+          echo "platforms: $(ls "$SDK/platforms" 2>/dev/null | tr '\n' ' ' || echo none)"
+          echo "build-tools: $(ls "$SDK/build-tools" 2>/dev/null | tr '\n' ' ' || echo none)"
+
+      - name: Ensure SDK platform 36 and build tools
+        run: |
+          SDK="${ANDROID_HOME}"
+          want_platform="platforms;android-36"
+          want_build_tools="build-tools;36.0.0"
+          has_platform=$(ls "$SDK/platforms" 2>/dev/null | grep -cx "android-36" || true)
+          need="platform-tools"
+          if [ "$has_platform" = "0" ]; then need="$need $want_platform"; fi
+          if [ ! -d "$SDK/build-tools/36.0.0" ]; then
+            if "$SDK/cmdline-tools/latest/bin/sdkmanager" --list 2>/dev/null | grep -q "build-tools;36.0.0"; then
+              need="$need $want_build_tools"
+            fi
+          fi
+          echo "Installing: $need"
+          set +e
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --install $need
+          status=$?
+          set -e
+          if [ $status -ne 0 ]; then
+            echo "::warning::sdkmanager could not install every requested package; relying on preinstalled components"
+          fi
+          ls "$SDK/platforms" | tail -5
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x android/gradlew
+
+      - name: Install dependencies
         run: npm ci
 
       - name: Validate website and run tests
@@ -39,27 +106,114 @@ jobs:
           python3 scripts/validate.py
           npm test
 
-      - name: Install Capacitor tooling without changing project dependencies
-        run: npm install --no-save --package-lock=false @capacitor/cli @capacitor/core @capacitor/android
-
-      - name: Generate native Android project
-        run: npx cap add android
-
-      - name: Sync web assets into Android project
+      - name: Sync web assets into the Android project
         run: npx cap sync android
 
-      - name: Build Android debug APK and release AAB
+      - name: Configure release signing (optional, from repository secrets)
+        id: signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "signing=true" >> "$GITHUB_OUTPUT"
+            mkdir -p "$RUNNER_TEMP/signing"
+            printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/signing/release.keystore"
+            chmod 600 "$RUNNER_TEMP/signing/release.keystore"
+            {
+              echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/signing/release.keystore"
+              echo "ANDROID_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
+              echo "ANDROID_KEY_ALIAS=$KEY_ALIAS"
+              echo "ANDROID_KEY_PASSWORD=$KEY_PASSWORD"
+            } >> "$GITHUB_ENV"
+            echo "Release signing enabled (secrets present)."
+          else
+            echo "signing=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::No Android signing secrets configured — the release AAB will be UNSIGNED. Add ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD to sign it."
+          fi
+
+      - name: Build debug APK, release APK and release AAB
         working-directory: android
         run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug bundleRelease
+          ./gradlew --no-daemon assembleDebug assembleRelease bundleRelease
+
+      - name: Verify build outputs
+        run: |
+          set -e
+          APK_DEBUG=android/app/build/outputs/apk/debug/app-debug.apk
+          APK_RELEASE=android/app/build/outputs/apk/release/app-release.apk
+          AAB_RELEASE=android/app/build/outputs/bundle/release/app-release.aab
+          for f in "$APK_DEBUG" "$AAB_RELEASE"; do
+            test -s "$f" || { echo "::error::Missing build output $f"; exit 1; }
+            echo "$f -> $(stat -c%s "$f") bytes"
+          done
+          # A debug APK must be a valid, signed, installable package.
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --verbose "$APK_DEBUG" | head -20
+          if [ -f "$APK_RELEASE" ]; then
+            echo "release APK present: $(stat -c%s "$APK_RELEASE") bytes"
+            if [ "${{ steps.signing.outputs.signing }}" = "true" ]; then
+              "$BT/apksigner" verify --print-certs "$APK_RELEASE" | head -8
+            else
+              echo "::warning::Release APK/AAB are unsigned (no signing secrets)."
+            fi
+          fi
+          unzip -l "$AAB_RELEASE" | grep -E "base/manifest|BundleConfig" | head -5
+          (cd android/app/build/outputs && sha256sum apk/debug/app-debug.apk bundle/release/app-release.aab > /tmp/SHA256SUMS && cat /tmp/SHA256SUMS)
+
+      - name: Collect artifacts
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/debug/app-debug.apk "dist/taalim-smart-${ANDROID_VERSION_NAME}-debug.apk"
+          cp android/app/build/outputs/bundle/release/app-release.aab "dist/taalim-smart-${ANDROID_VERSION_NAME}.aab"
+          if [ -f android/app/build/outputs/apk/release/app-release.apk ]; then
+            cp android/app/build/outputs/apk/release/app-release.apk "dist/taalim-smart-${ANDROID_VERSION_NAME}-release-unsigned-or-signed.apk"
+          fi
+          (cd dist && sha256sum * > SHA256SUMS && cat SHA256SUMS)
 
       - name: Upload Android build artifacts
         uses: actions/upload-artifact@v6
         with:
           name: taalim-smart-android-${{ github.run_number }}
-          path: |
-            android/app/build/outputs/apk/debug/app-debug.apk
-            android/app/build/outputs/bundle/release/app-release.aab
+          path: dist/**
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
+
+      - name: Publish GitHub Release (main / manual)
+        if: github.ref == 'refs/heads/main' || github.event.inputs.publish_release == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="android-v${ANDROID_VERSION_NAME}-${ANDROID_VERSION_CODE}"
+          SIGNED="${{ steps.signing.outputs.signing }}"
+          cat > /tmp/release-notes.md <<EOF
+          ## Taalim Smart — Android build ${ANDROID_VERSION_CODE}
+
+          - Version name: \`${ANDROID_VERSION_NAME}\`
+          - Version code: \`${ANDROID_VERSION_CODE}\`
+          - Application ID: \`com.hamza99f.taalimsmart\`
+          - Release signing: **${SIGNED}**
+
+          ### Files
+          - \`taalim-smart-${ANDROID_VERSION_NAME}-debug.apk\` — installable test build (debug key, app id \`com.hamza99f.taalimsmart.debug\`).
+          - \`taalim-smart-${ANDROID_VERSION_NAME}.aab\` — Play Store bundle output.
+          - \`taalim-smart-${ANDROID_VERSION_NAME}-release-unsigned-or-signed.apk\` — release APK.
+          - \`SHA256SUMS\` — checksums.
+
+          ### Sizes and checksums
+          \`\`\`
+          $(cd dist && ls -l | tail -n +2)
+          $(cat dist/SHA256SUMS)
+          \`\`\`
+
+          > If release signing is **false**, the AAB is unsigned and cannot be uploaded to Google Play.
+          > Add the four Android signing secrets described in \`docs/play-store/README.md\` and re-run this workflow.
+          EOF
+          sed -i 's/^[[:space:]]*//' /tmp/release-notes.md
+          gh release create "$TAG" dist/* \
+            --title "Taalim Smart Android ${ANDROID_VERSION_NAME} (build ${ANDROID_VERSION_CODE})" \
+            --notes-file /tmp/release-notes.md \
+            --target "$GITHUB_SHA" || \
+          gh release upload "$TAG" dist/* --clobber

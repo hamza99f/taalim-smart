@@ -241,3 +241,13 @@ tbody tr:last-child td{border-bottom:0}
   .mini.wide{grid-column:auto}
   .toast-stack{inset-inline:16px;inset-block-end:16px;max-width:none}
 }
+
+/* ---------- Android / Capacitor shell ---------- */
+.native-app{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}
+.native-offline{position:fixed;inset-inline:0;bottom:0;z-index:1300;display:flex;align-items:center;gap:10px;justify-content:center;
+ background:#b3261e;color:#fff;font-size:13px;font-weight:600;padding:10px 16px;padding-bottom:calc(10px + env(safe-area-inset-bottom));
+ box-shadow:0 -6px 18px rgba(15,23,42,.18)}
+.native-offline.hidden{display:none}
+.native-offline-dot{width:9px;height:9px;border-radius:50%;background:#ffd7d3;flex:0 0 auto;box-shadow:0 0 0 3px rgba(255,255,255,.25)}
+.is-offline .btn-primary{opacity:.6}
+@media (display-mode:standalone){.site-header{position:sticky;top:0}}

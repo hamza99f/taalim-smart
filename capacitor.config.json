@@ -3,7 +3,29 @@
   "appName": "Taalim Smart",
   "webDir": "site",
   "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
   "android": {
-    "allowMixedContent": false
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false,
+    "backgroundColor": "#F5F7FC"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "launchAutoHide": true,
+      "backgroundColor": "#14213D",
+      "androidScaleType": "CENTER_CROP",
+      "splashFullScreen": true,
+      "splashImmersive": false,
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "LIGHT",
+      "backgroundColor": "#14213D",
+      "overlaysWebView": false
+    }
   }
 }

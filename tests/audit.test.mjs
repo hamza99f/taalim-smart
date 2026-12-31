@@ -107,6 +107,15 @@ function makeMock(opts = {}) {
     },
     from: query,
     rpc: async (name, params) => { calls.db.push({ rpc: name, payload: params }); return { data: 'o1', error: null }; },
+    functions: {
+      invoke: async (name, options) => {
+        calls.functions = calls.functions || [];
+        calls.functions.push({ name, options });
+        if (opts.functionsMissing) return { data: null, error: new Error('Failed to send a request to the Edge Function') };
+        if (opts.functionBlocked) return { data: { error: 'account_owns_organization' }, error: null };
+        return { data: { deleted: true }, error: null };
+      }
+    },
     storage: {
       from: (bucket) => ({
         upload: async (p) => { calls.storage.push(['upload', bucket, p]); return { data: { path: p }, error: null }; },
@@ -400,6 +409,27 @@ test('unverified account can resend confirmation from the profile page', async (
   click('#profileResend');
   await wait(200);
   assert.ok(mock.calls.auth.some((c) => c[0] === 'resend' && c[1].email === USER.email), 'resend requested');
+});
+
+test('account deletion asks the Edge Function and degrades honestly when it is not deployed', async () => {
+  const page = await loadPage('profile.html', { loggedIn: true, functionsMissing: true });
+  page.click('#profileDeleteBtn');
+  await page.wait(300);
+  const msg = page.document.getElementById('profileMsg');
+  assert.equal(msg.classList.contains('warn'), true, 'fallback warning shown');
+  assert.match(msg.textContent, /حذف|suppression/i);
+  assert.ok(msg.querySelector('a[href*="contact.html"]'), 'contact link offered');
+
+  const blocked = await loadPage('profile.html', { loggedIn: true, functionBlocked: true });
+  blocked.click('#profileDeleteBtn');
+  await blocked.wait(300);
+  assert.match(blocked.document.getElementById('profileMsg').textContent, /مؤسسة|établissement/i, 'owner account refused');
+
+  const ok = await loadPage('profile.html', { loggedIn: true });
+  ok.click('#profileDeleteBtn');
+  await ok.wait(1600);
+  assert.ok(ok.mock.calls.functions.some((c) => c.name === 'delete-account'), 'delete-account invoked');
+  assert.ok(ok.nav().some((u) => /index\.html$/.test(u)), 'redirect after deletion');
 });
 
 test('public institution page lists courses, honours ?course=, applies a course and submits a lead', async () => {

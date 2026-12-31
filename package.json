@@ -5,9 +5,22 @@
   "description": "Taalim Smart — static educational management platform connected to Supabase",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
-    "validate": "python3 scripts/validate.py"
+    "validate": "python3 scripts/validate.py",
+    "test:android": "node --test tests/android.test.mjs",
+    "cap:sync": "cap sync android",
+    "android:assets": "python3 scripts/android-assets.py"
   },
   "devDependencies": {
+    "@capacitor/cli": "^8.7.2",
     "jsdom": "^26.1.0"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.7.2",
+    "@capacitor/app": "^8.1.3",
+    "@capacitor/browser": "^8.0.6",
+    "@capacitor/core": "^8.7.2",
+    "@capacitor/network": "^8.0.2",
+    "@capacitor/splash-screen": "^8.0.3",
+    "@capacitor/status-bar": "^8.0.6"
   }
 }

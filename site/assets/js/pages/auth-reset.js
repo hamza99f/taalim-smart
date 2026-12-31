@@ -7,7 +7,10 @@ document.addEventListener('DOMContentLoaded', function () {
   var msg = T.$('authMsg');
   var btn = T.$('resetBtn');
   var updateBtn = T.$('updateBtn');
-  var hadCode = new URLSearchParams(location.search).has('code');
+  var params = new URLSearchParams(location.search);
+  var hadCode = params.has('code');
+  // Deep link from the Android app: tokens are set by native.js, then ?recovery=1 is used.
+  var fromNativeRecovery = params.get('recovery') === '1';
   var pending = T.getPendingEmail();
   if (pending && T.$('resetEmail') && !T.$('resetEmail').value) T.$('resetEmail').value = pending;
 
@@ -21,7 +24,7 @@ document.addEventListener('DOMContentLoaded', function () {
     db.auth.onAuthStateChange(function (event) {
       if (event === 'PASSWORD_RECOVERY') showUpdate();
     });
-    if (hadCode) {
+    if (hadCode || fromNativeRecovery) {
       var session = await T.getSession().catch(function () { return null; });
       if (session) showUpdate();
     }
