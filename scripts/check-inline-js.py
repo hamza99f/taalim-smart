@@ -4,7 +4,10 @@ import re
 import subprocess
 import tempfile
 
-FILES = ["index.html", "Taalim_Smart_AI_Connected.html", "Taalim_Smart_AI_Public.html"]
+FILES = [
+    "index.html", "Taalim_Smart_AI_Connected.html", "Taalim_Smart_AI_Public.html",
+    "site/index.html", "site/Taalim_Smart_AI_Connected.html", "site/Taalim_Smart_AI_Public.html",
+]
 
 class Scripts(HTMLParser):
     def __init__(self):
