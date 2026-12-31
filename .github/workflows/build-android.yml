@@ -163,6 +163,22 @@ jobs:
             echo "::warning::Gradle produced no release APK (assembleRelease output missing)."
           fi
           unzip -l "$AAB_RELEASE" | grep -E "base/manifest|BundleConfig" | head -5
+          # Record verifiable facts about the packaged app (package id, versions, label, permissions,
+          # and proof that the website is really bundled) so they appear in the release notes.
+          BT_DUMP=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          {
+            echo "### Packaged app facts (aapt2 badging)"
+            echo '```'
+            if [ -x "$BT_DUMP/aapt2" ]; then
+              "$BT_DUMP/aapt2" dump badging "$APK_DEBUG" 2>/dev/null | grep -E "^package:|^sdkVersion:|^targetSdkVersion:|^application-label:|^application-label-ar:|^application-label-fr:|^uses-permission:|^native-code:" | head -20
+            else
+              "$BT_DUMP/aapt" dump badging "$APK_DEBUG" 2>/dev/null | grep -E "^package:|^sdkVersion:|^targetSdkVersion:|^application-label:|^uses-permission:" | head -20
+            fi
+            echo '```'
+            echo "Web assets bundled in the APK: $(unzip -l "$APK_DEBUG" | grep -c 'assets/public/') files"
+            echo "Native libraries: $(unzip -l "$APK_DEBUG" | grep -c 'lib/arm64-v8a/') arm64 files"
+          } > /tmp/package-facts.md
+          cat /tmp/package-facts.md
           (cd android/app/build/outputs && sha256sum apk/debug/app-debug.apk bundle/release/app-release.aab > /tmp/SHA256SUMS && cat /tmp/SHA256SUMS)
 
       - name: Collect artifacts
@@ -217,6 +233,8 @@ jobs:
           $(cd dist && ls -l | tail -n +2)
           $(cat dist/SHA256SUMS)
           \`\`\`
+
+          $(cat /tmp/package-facts.md)
 
           > If release signing is **false**, the AAB is unsigned and cannot be uploaded to Google Play.
           > Add the four Android signing secrets described in \`docs/play-store/README.md\` and re-run this workflow.
