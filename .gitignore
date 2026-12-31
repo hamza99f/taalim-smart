@@ -3,3 +3,25 @@ node_modules/
 .DS_Store
 *.log
 __pycache__/
+
+# ---- Android / Capacitor ----
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/keystore.properties
+android/capacitor-cordova-android-plugins/build/
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+
+# Signing material must never be committed (use GitHub secrets / local keystore)
+*.jks
+*.keystore
+*.p12
+*.pepk
+release-signing.properties
+dist/
+
+# Local tooling
+.venv/

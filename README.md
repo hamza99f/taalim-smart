@@ -61,11 +61,39 @@ npm test                              # runs tests/app.test.mjs + tests/audit.te
 python3 -m http.server 8080 --directory site   # local preview at http://localhost:8080
 ```
 
+## Android app (Capacitor)
+
+The same static client ships as a native Android app — no duplicated code base.
+
+| Item | Value |
+| --- | --- |
+| Application ID | `com.hamza99f.taalimsmart` |
+| App name | Taalim Smart |
+| Native project | `android/` (Capacitor 8, Java 21, minSdk 24, targetSdk 36) |
+| Web assets | `site/` copied by `npx cap sync android` |
+| Native bridge | `site/assets/js/native.js` — back button, deep links, offline banner, external links, status bar, splash |
+| Icons & splash | generated for every density by `scripts/android-assets.py` |
+| Store assets | `store/play/icon-512.png`, `store/play/feature-graphic-1024x500.png` |
+| CI build | `.github/workflows/build-android.yml` → debug APK, release APK, AAB, signature verification, GitHub Release |
+
+```bash
+npm run cap:sync          # copy site/ + plugins into android/
+npm run android:assets    # regenerate launcher icons and splash screens
+npm run test:android      # native bridge + Android project tests
+cd android && ./gradlew assembleDebug   # requires JDK 21 + Android SDK
+```
+
+Email-confirmation deep link: `com.hamza99f.taalimsmart://auth-callback` (must be allow-listed in
+Supabase → Authentication → URL Configuration). Full publishing runbook, signing steps, Data Safety and
+content-rating answers: **[docs/play-store/README.md](docs/play-store/README.md)**.
+
 ## Testing & audit
 
 - `tests/app.test.mjs` — 24 workflow tests (registration, confirmation, login, dashboard CRUD, public leads, FAQ, legal pages).
 - `tests/audit.test.mjs` — 24 functional-audit tests: every page loads error-free, links/nav/footer resolve, language switch localises titles and direction, forms validate, protected pages redirect, dashboard/CRUD/logout, public course → application path, student portal, institution onboarding and draft restore, contact form, accessibility landmarks.
+- `tests/android.test.mjs` — 15 tests: Capacitor config, manifest/permissions/deep link, Gradle signing rules, committed-icon coverage, CI workflow, and the native bridge (back button, deep links, offline banner, external links, splash/status bar) in a real DOM with mocked plugins.
 - `docs/FUNCTIONAL_AUDIT.md` — page-by-page results with PASS / FAIL / BLOCKED / NOT TESTED statuses and the defects repaired.
+- `docs/play-store/` — Play listing (AR/FR), Data Safety, content rating, reviewer access, screenshots guide.
 
 Real-browser and live-Supabase checks cannot run in the build sandbox and are marked BLOCKED / NOT TESTED in that report.
 

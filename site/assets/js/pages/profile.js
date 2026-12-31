@@ -63,6 +63,39 @@ document.addEventListener('DOMContentLoaded', function () {
     finally { T.setBusy(btn, false); }
   });
 
+  var deleteBtn = T.$('profileDeleteBtn');
+  if (deleteBtn) {
+    deleteBtn.addEventListener('click', async function () {
+      T.clearMsg(msg);
+      if (!confirm(T.t('profile.deleteConfirm'))) return;
+      var user = await T.getUser().catch(function () { return null; });
+      if (!user) return T.showMsg(msg, T.t('auth.networkError'), 'err');
+      T.setBusy(deleteBtn, true);
+      try {
+        var db = T.supabase();
+        var session = await T.getSession();
+        var res = await db.functions.invoke('delete-account', {
+          headers: { Authorization: 'Bearer ' + ((session && session.access_token) || '') },
+          body: { confirm: true }
+        });
+        if (res.error) throw res.error;
+        var payload = res.data || {};
+        if (payload.error === 'account_owns_organization') {
+          T.showMsgWithLink(msg, T.t('profile.deleteBlocked'), T.t('nav.contact'), T.config.page('contact.html'), 'warn');
+          return;
+        }
+        await T.signOut().catch(function () {});
+        T.toast(T.t('profile.deleted'), 'ok');
+        setTimeout(function () { location.replace(T.config.page('index.html')); }, 1200);
+      } catch (err) {
+        // Deleting automatically needs the owner-deployed Edge Function; offer the documented path.
+        T.showMsgWithLink(msg, T.t('profile.deleteUnavailable'), T.t('nav.contact'), T.config.page('contact.html'), 'warn');
+      } finally {
+        T.setBusy(deleteBtn, false);
+      }
+    });
+  }
+
   T.$('profileLogoutBtn').addEventListener('click', async function () {
     await T.signOut();
     location.replace(T.config.page('login.html') + '?loggedOut=1');
