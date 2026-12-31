@@ -1,0 +1,9 @@
+{
+  "appId": "com.hamza99f.taalimsmart",
+  "appName": "Taalim Smart",
+  "webDir": "site",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false
+  }
+}
