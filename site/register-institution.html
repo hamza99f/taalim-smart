@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#14213d">
+<meta name="description" content="Taalim Smart AI — منصة ذكية لتدبير المؤسسات التعليمية ومراكز اللغات والتكوين وإدارة طلبات التسجيل.">
+<title>تسجيل مؤسسة | Taalim Smart AI</title>
+<link rel="stylesheet" href="assets/css/app.css">
+
+</head>
+<body data-page="inst">
+<header class="site-header">
+ <div class="container nav">
+  <a class="brand" href="index.html"><span class="logo">✦</span><span>Taalim Smart AI<small data-i18n="brand.sub"></small></span></a>
+  <nav class="nav-links" aria-label="Navigation">
+    <a href="index.html" data-nav="home" data-i18n="nav.home"></a>
+    <a href="about.html" data-nav="about" data-i18n="nav.about"></a>
+    <a href="services.html" data-nav="services" data-i18n="nav.services"></a>
+    <a href="help.html" data-nav="faq" data-i18n="nav.faq"></a>
+    <a href="contact.html" data-nav="contact" data-i18n="nav.contact"></a>
+  </nav>
+  <div class="nav-actions">
+   <div class="lang-switch" role="group" aria-label="Language">
+    <button type="button" data-lang="ar">العربية</button>
+    <button type="button" data-lang="fr">FR</button>
+   </div>
+   <a class="btn btn-light btn-sm" href="student.html" data-nav="student" data-i18n="nav.student"></a>
+   <a class="btn btn-white-outline btn-sm" href="login.html" data-i18n="nav.login"></a>
+   <a class="btn btn-primary btn-sm" href="register-institution.html" data-i18n="nav.institution"></a>
+   <button class="menu-toggle" id="menuToggle" type="button" aria-label="Menu" aria-expanded="false">☰</button>
+  </div>
+ </div>
+</header>
+<div class="mobile-drawer" id="mobileDrawer"><div class="drawer-panel">
+   <a href="index.html" data-nav="home" data-i18n="nav.home"></a>
+   <a href="about.html" data-nav="about" data-i18n="nav.about"></a>
+   <a href="services.html" data-nav="services" data-i18n="nav.services"></a>
+   <a href="help.html" data-nav="faq" data-i18n="nav.faq"></a>
+   <a href="contact.html" data-nav="contact" data-i18n="nav.contact"></a>
+   <a href="student.html" data-nav="student" data-i18n="nav.student"></a>
+   <a href="login.html" data-nav="login" data-i18n="nav.login"></a>
+   <a href="register.html" data-nav="register" data-i18n="nav.register"></a>
+   <a href="register-institution.html" data-nav="inst" data-i18n="nav.institution"></a>
+   <a href="dashboard.html" data-nav="dashboard" data-i18n="nav.dashboard"></a>
+   <a href="profile.html" data-nav="profile" data-i18n="nav.profile"></a>
+</div></div>
+<main>
+<section class="page-hero"><div class="container"><div class="nav-breadcrumb" style="color:#c8d3f5"><a href="index.html" style="color:#fff" data-i18n="nav.home"></a> / <span data-i18n="inst.title"></span></div>
+ <h1 data-i18n="inst.title"></h1><p data-i18n="inst.sub"></p></div></section>
+<section class="section"><div class="container" style="max-width:880px">
+ <div class="card" style="margin-bottom:18px">
+  <div class="card-title"><h2 data-i18n="inst.sectionInfo"></h2></div>
+  <div class="msg hidden" id="sessionInfo"></div>
+  <form id="instForm" class="form-wide" novalidate>
+   <div class="field-row">
+    <div><label for="orgName" data-i18n="inst.name"></label><input id="orgName" name="orgName" type="text" required maxlength="120" data-i18n-placeholder="inst.namePh"></div>
+    <div><label for="orgType" data-i18n="inst.type"></label><select id="orgType" name="orgType">
+      <option value="language_center" data-i18n="inst.type1"></option>
+      <option value="private_school" data-i18n="inst.type2"></option>
+      <option value="vocational_center" data-i18n="inst.type3"></option>
+      <option value="institute" data-i18n="inst.type4"></option>
+      <option value="academy" data-i18n="inst.type5"></option>
+      <option value="other" data-i18n="inst.type6"></option>
+    </select></div>
+   </div>
+   <div class="field-row">
+    <div><label for="orgEmail" data-i18n="inst.email"></label><input id="orgEmail" name="orgEmail" type="email" autocomplete="email"></div>
+    <div><label for="orgPhone" data-i18n="inst.phone"></label><input id="orgPhone" name="orgPhone" type="tel" autocomplete="tel" inputmode="tel" required maxlength="22"></div>
+    <div><label for="orgCity" data-i18n="inst.city"></label><input id="orgCity" name="orgCity" type="text" required maxlength="80" data-i18n-placeholder="inst.cityPh"></div>
+   </div>
+   <label for="orgAddress" data-i18n="inst.address"></label>
+   <input id="orgAddress" name="orgAddress" type="text" maxlength="220" data-i18n-placeholder="inst.addressPh">
+   <label for="orgDescription" data-i18n="inst.description"></label>
+   <textarea id="orgDescription" name="orgDescription" maxlength="1000" data-i18n-placeholder="inst.descriptionPh"></textarea>
+   <label for="orgLogo" data-i18n="inst.logo"></label>
+   <input id="orgLogo" name="orgLogo" type="file" accept="image/png,image/jpeg,image/webp" style="padding:9px">
+   <small class="field-hint" data-i18n="inst.logoHint"></small>
+   <img id="logoPreview" class="hidden" alt="Logo" style="width:88px;height:88px;object-fit:contain;border:1px solid var(--line);border-radius:12px;margin-top:10px">
+
+   <div id="adminFields" style="margin-top:26px;border-top:1px solid var(--line);padding-top:20px">
+    <div class="card-title"><h2 data-i18n="inst.sectionAdmin"></h2></div>
+    <div class="field-row">
+     <div><label for="adminName" data-i18n="inst.adminName"></label><input id="adminName" name="adminName" type="text" autocomplete="name" maxlength="100"></div>
+     <div><label for="adminEmail" data-i18n="inst.adminEmail"></label><input id="adminEmail" name="adminEmail" type="email" autocomplete="email"></div>
+    </div>
+    <div class="field-row">
+     <div><label for="adminPassword" data-i18n="inst.adminPassword"></label>
+      <div class="password-wrap"><input id="adminPassword" name="adminPassword" type="password" autocomplete="new-password" minlength="6">
+       <button class="password-toggle" type="button" data-password-toggle="adminPassword" aria-label="Show password">👁</button></div></div>
+     <div><label for="adminConfirm" data-i18n="inst.adminConfirm"></label>
+      <div class="password-wrap"><input id="adminConfirm" name="adminConfirm" type="password" autocomplete="new-password" minlength="6">
+       <button class="password-toggle" type="button" data-password-toggle="adminConfirm" aria-label="Show password">👁</button></div></div>
+    </div>
+   </div>
+   <div id="instMsg" class="msg hidden" role="alert"></div>
+   <button class="btn btn-primary" id="instBtn" type="submit" style="margin-top:18px;min-width:220px" data-i18n="inst.submit"></button>
+  </form>
+  <p class="muted" style="margin-top:18px;border-top:1px solid var(--line);padding-top:14px">
+   <span data-i18n="inst.loginHint"></span> <a href="login.html?next=register-institution.html" data-i18n="nav.login"></a>
+  </p>
+ </div>
+</div></section>
+</main>
+<footer class="site-footer">
+ <div class="container footer-grid">
+  <div>
+   <a class="brand" href="index.html" style="color:#fff"><span class="logo">✦</span><span>Taalim Smart AI</span></a>
+   <p class="small" style="color:#aebbd8;margin-top:12px" data-i18n="footer.tagline"></p>
+  </div>
+  <div><h3 data-i18n="footer.platform"></h3>
+   <a href="about.html" data-i18n="nav.about"></a>
+   <a href="services.html" data-i18n="nav.services"></a>
+   <a href="student.html" data-i18n="nav.student"></a>
+   <a href="contact.html" data-i18n="nav.contact"></a>
+  </div>
+  <div><h3 data-i18n="footer.account"></h3>
+   <a href="login.html" data-i18n="nav.login"></a>
+   <a href="register.html" data-i18n="nav.register"></a>
+   <a href="register-institution.html" data-i18n="nav.institution"></a>
+   <a href="dashboard.html" data-i18n="nav.dashboard"></a>
+  </div>
+  <div><h3 data-i18n="footer.legal"></h3>
+   <a href="help.html" data-i18n="nav.faq"></a>
+   <a href="privacy.html" data-i18n="privacy.title"></a>
+   <a href="terms.html" data-i18n="terms.title"></a>
+  </div>
+ </div>
+ <div class="container footer-bottom">© 2026 Taalim Smart AI · <span data-i18n="footer.rights"></span></div>
+</footer>
+<div class="toast-stack" id="toastStack" aria-live="polite"></div>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/supabase-loader.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/core.js"></script>
+<script src="assets/js/pages/register-institution.js"></script>
+</body>
+</html>

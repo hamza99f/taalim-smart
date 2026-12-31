@@ -1,23 +1,35 @@
-# Taalim Smart AI
+# Déploiement / النشر
 
-منصة ويب لإدارة المؤسسات التعليمية ومراكز اللغات والتكوين.
+## Current hosting
 
-## مكونات النسخة الحالية
-- `index.html`: بوابة المنصة.
-- `Taalim_Smart_AI_Connected.html`: تسجيل الدخول ولوحة المؤسسة وإدارة الدورات وطلبات التسجيل.
-- `Taalim_Smart_AI_Public.html`: صفحة عامة لكل مؤسسة؛ تستقبل `slug` في الرابط.
-- Supabase: Auth + Postgres + Row Level Security + Edge Function `public-school`.
+- **GitHub Pages** (primary): workflow `.github/workflows/deploy-pages.yml` publishes `./site` as the
+  site root at `https://hamza99f.github.io/taalim-smart/` on pushes to `main`.
+- **Netlify**: `netlify.toml` (`base = "site"`, `publish = "."`) plus `site/_redirects`.
+- **Render**: `render.yaml` (static site, `staticPublishPath: ./site`).
 
-## رابط صفحة التسجيل
-بعد نشر الملفات على استضافة HTTPS، يكون الرابط:
-`/Taalim_Smart_AI_Public.html?slug=SLUG_DE_L_ORGANISATION`
+No build command is required: all HTML/CSS/JS files are static and served directly.
+`404.html` in `site/` handles unknown routes on GitHub Pages.
 
-## أمان النشر
-- لا تضع مفاتيح `service_role` أو `secret` في ملفات HTML.
-- مفتاح Supabase publishable فقط في الواجهة، مع تفعيل RLS.
-- لا تنشر ملفات قاعدة البيانات أو الأسرار أو نسخ ZIP الخاصة في المستودع العام.
-- احتفظ بمستودع التطوير خاصاً، وانشر فقط ملفات الواجهة الثلاثة في مستودع عام مستقل.
-- لا تعتبر المنصة جاهزة للإنتاج قبل اختبار إنشاء الحساب، تسجيل الدخول، إنشاء مؤسسة، CRUD للدورات والطلبات، وإرسال طلب من الصفحة العامة.
+## Validation
 
-## Supabase
-المشروع يعتمد على Edge Function عامة اسمها `public-school` لقراءة معلومات المؤسسة والدورات النشطة وإرسال طلبات التسجيل. يجب إبقاء أسرار الخادم داخل إعدادات Supabase فقط.
+`.github/workflows/validate.yml` runs on pushes to `main` and on pull requests:
+
+1. `python3 scripts/validate.py` — checks JS syntax, local links/anchors, required control IDs, and absence of server secrets.
+2. `npm ci && npm test` — DOM interaction tests with a mocked Supabase client.
+
+## Required owner configuration (Supabase dashboard)
+
+The database was not directly accessible from the development sandbox. Before production use:
+
+1. Apply `supabase/migrations/20261231000001_extend_institution_and_contact.sql` (see `supabase/README.md`).
+2. Add the deployed origin to **Authentication → URL Configuration → Redirect URLs**:
+   `https://hamza99f.github.io/taalim-smart/**` (plus Netlify/Render origins if used).
+3. Verify the `public-school` Edge Function is deployed with its server-side secrets.
+4. Verify RLS by testing two separate institution accounts.
+
+## Deployment steps for this branch
+
+1. Open a pull request from `arena/1b0fa9f8-taalim-smart` to `main` (do not force-push `main`).
+2. After CI passes, merge the PR; the Pages workflow publishes `./site` automatically.
+3. Verify `https://hamza99f.github.io/taalim-smart/` and the `/login.html`, `/register.html`,
+   `/register-institution.html`, `/dashboard.html`, `/student.html` and `404.html` routes.
