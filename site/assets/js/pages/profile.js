@@ -11,8 +11,22 @@ document.addEventListener('DOMContentLoaded', function () {
     T.$('pId').textContent = user.id || '—';
     T.$('pCreated').textContent = T.formatDate(user.created_at);
     T.$('pVerified').textContent = T.t(user.email_confirmed_at ? 'profile.verified' : 'profile.unverified');
+    if (!user.email_confirmed_at) T.$('verifyActions').classList.remove('hidden');
     var fullName = (user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name)) || '';
     T.$('profileName').value = fullName;
+  });
+
+  T.$('profileResend').addEventListener('click', async function () {
+    T.clearMsg(msg);
+    var user = await T.getUser().catch(function () { return null; });
+    if (!user || !user.email) return T.showMsg(msg, T.t('auth.networkError'), 'err');
+    T.setBusy(T.$('profileResend'), true);
+    try {
+      var res = await T.resendConfirmation(user.email);
+      if (res && res.error) T.showMsg(msg, T.isRateLimitError(res.error) ? T.t('auth.rateLimit') : T.errText(res.error), 'err');
+      else T.showMsg(msg, T.t('profile.verificationSent'), 'ok');
+    } catch (err) { T.showMsg(msg, T.errText(err), 'err'); }
+    finally { T.setBusy(T.$('profileResend'), false); }
   });
 
   T.$('profileForm').addEventListener('submit', async function (e) {

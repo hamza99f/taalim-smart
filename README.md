@@ -57,9 +57,17 @@ configuration the project owner must apply. Email confirmation is **never** disa
 ```bash
 python3 scripts/validate.py           # JS syntax, local links, secrets, required controls
 npm ci                                # installs jsdom for DOM interaction tests
-npm test                              # runs tests/app.test.mjs (Node test runner)
+npm test                              # runs tests/app.test.mjs + tests/audit.test.mjs (Node test runner)
 python3 -m http.server 8080 --directory site   # local preview at http://localhost:8080
 ```
+
+## Testing & audit
+
+- `tests/app.test.mjs` — 24 workflow tests (registration, confirmation, login, dashboard CRUD, public leads, FAQ, legal pages).
+- `tests/audit.test.mjs` — 24 functional-audit tests: every page loads error-free, links/nav/footer resolve, language switch localises titles and direction, forms validate, protected pages redirect, dashboard/CRUD/logout, public course → application path, student portal, institution onboarding and draft restore, contact form, accessibility landmarks.
+- `docs/FUNCTIONAL_AUDIT.md` — page-by-page results with PASS / FAIL / BLOCKED / NOT TESTED statuses and the defects repaired.
+
+Real-browser and live-Supabase checks cannot run in the build sandbox and are marked BLOCKED / NOT TESTED in that report.
 
 ## Security
 

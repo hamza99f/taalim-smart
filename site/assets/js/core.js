@@ -87,6 +87,25 @@
     return text;
   };
 
+  T.titles = {
+    home: { ar: 'الرئيسية', fr: 'Accueil' },
+    about: { ar: 'عن المنصة', fr: 'À propos' },
+    services: { ar: 'الخدمات', fr: 'Services' },
+    faq: { ar: 'المساعدة', fr: 'Aide' },
+    contact: { ar: 'اتصل بنا', fr: 'Contact' },
+    login: { ar: 'تسجيل الدخول', fr: 'Connexion' },
+    register: { ar: 'إنشاء حساب', fr: 'Créer un compte' },
+    confirm: { ar: 'تأكيد البريد الإلكتروني', fr: 'Confirmer l’adresse e-mail' },
+    reset: { ar: 'استعادة كلمة المرور', fr: 'Mot de passe oublié' },
+    inst: { ar: 'التسجيل في المؤسسة', fr: 'Inscrire un établissement' },
+    dashboard: { ar: 'لوحة المؤسسة', fr: 'Tableau de bord' },
+    student: { ar: 'فضاء الطالب', fr: 'Espace étudiant' },
+    profile: { ar: 'ملفي الشخصي', fr: 'Mon profil' },
+    privacy: { ar: 'سياسة الخصوصية', fr: 'Confidentialité' },
+    terms: { ar: 'شروط الاستخدام', fr: 'Conditions d’utilisation' },
+    notfound: { ar: 'الصفحة غير موجودة', fr: 'Page introuvable' },
+    public: { ar: 'التسجيل في المؤسسة', fr: 'Inscription' }
+  };
   T.applyTranslations = function (root) {
     var scope = root || document;
     T.$$('[data-i18n]', scope).forEach(function (el) {
@@ -106,6 +125,10 @@
     });
     document.documentElement.lang = T.lang;
     document.documentElement.dir = T.lang === 'ar' ? 'rtl' : 'ltr';
+    var pageKey = document.body && document.body.getAttribute('data-page');
+    if (pageKey && T.titles[pageKey] && !T.titleOverride) {
+      document.title = T.titles[pageKey][T.lang] + ' | Taalim Smart';
+    }
   };
 
   T.setLang = function (lang) {
@@ -311,7 +334,10 @@
     var page = document.body.getAttribute('data-page');
     if (page) {
       T.$$('.nav-links a, .mobile-drawer a').forEach(function (a) {
-        if (a.getAttribute('data-nav') === page) a.classList.add('active');
+        if (a.getAttribute('data-nav') === page) {
+          a.classList.add('active');
+          a.setAttribute('aria-current', 'page');
+        }
       });
     }
     T.$$('[data-password-toggle]').forEach(function (btn) {

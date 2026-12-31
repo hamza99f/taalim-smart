@@ -30,10 +30,16 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     var info = meta();
     box.innerHTML = '<div style="display:grid;gap:8px">' + list.map(function (slug) {
-      var known = info[slug];
-      var label = known && known.name ? known.name + (known.city ? ' — ' + known.city : '') : slug;
-      return '<div class="course-item"><a href="' + T.esc(T.publicUrl(slug)) + '" target="_blank" rel="noopener noreferrer">' + T.esc(label) + ' ↗</a>' +
-        '<button type="button" class="btn btn-danger btn-sm" data-remove="' + T.esc(slug) + '">' + T.esc(T.t('student.remove')) + '</button></div>';
+      var known = info[slug] || {};
+      var label = known.name ? known.name + (known.city ? ' — ' + known.city : '') : slug;
+      var chips = (known.courses || []).map(function (c) {
+        return '<a class="status" style="text-decoration:none" href="' + T.esc(T.publicUrl(slug, c.id)) +
+          '" target="_blank" rel="noopener noreferrer" title="' + T.esc(T.t('public.applyCourse')) + '">' + T.esc(c.name) + '</a>';
+      }).join(' ');
+      return '<div class="course-item" style="align-items:flex-start"><div>' +
+        '<a href="' + T.esc(T.publicUrl(slug)) + '" target="_blank" rel="noopener noreferrer">' + T.esc(label) + ' ↗</a>' +
+        (chips ? '<div class="btn-row" style="margin-top:8px;flex-wrap:wrap">' + chips + '</div>' : '') +
+        '</div><button type="button" class="btn btn-danger btn-sm" data-remove="' + T.esc(slug) + '">' + T.esc(T.t('student.remove')) + '</button></div>';
     }).join('') + '</div>';
   }
 
@@ -48,7 +54,13 @@ document.addEventListener('DOMContentLoaded', function () {
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (d) {
           var o = d && d.organization;
-          if (o && o.name) info[slug] = { name: o.name, city: o.city || '' };
+          if (o && o.name) {
+            info[slug] = {
+              name: o.name,
+              city: o.city || '',
+              courses: (d.courses || []).slice(0, 6).map(function (c) { return { id: c.id, name: c.name }; })
+            };
+          }
         })
         .catch(function () {});
     })).then(function () { persistMeta(info); renderSaved(); });
@@ -124,7 +136,11 @@ document.addEventListener('DOMContentLoaded', function () {
       persist(list);
       if (data && data.organization && data.organization.name) {
         var info = meta();
-        info[slug] = { name: data.organization.name, city: data.organization.city || '' };
+        info[slug] = {
+          name: data.organization.name,
+          city: data.organization.city || '',
+          courses: (data.courses || []).slice(0, 6).map(function (c) { return { id: c.id, name: c.name }; })
+        };
         persistMeta(info);
       }
       renderSaved();
