@@ -1,0 +1,64 @@
+name: Build Taalim Smart Android
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "capacitor.config.json"
+      - ".github/workflows/build-android.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install existing test dependencies
+        run: npm ci
+
+      - name: Validate website and run tests
+        run: |
+          python3 scripts/validate.py
+          npm test
+
+      - name: Install Capacitor tooling without changing project dependencies
+        run: npm install --no-save --package-lock=false @capacitor/cli @capacitor/core @capacitor/android
+
+      - name: Generate native Android project
+        run: npx cap add android
+
+      - name: Sync web assets into Android project
+        run: npx cap sync android
+
+      - name: Build Android debug APK and release AAB
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug bundleRelease
+
+      - name: Upload Android build artifacts
+        uses: actions/upload-artifact@v6
+        with:
+          name: taalim-smart-android-${{ github.run_number }}
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 14
