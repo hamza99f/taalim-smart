@@ -3,7 +3,28 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Taalim Smart AI</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+window.__supabaseReady = new Promise((resolve, reject) => {
+  const sources = [
+    "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",
+    "https://unpkg.com/@supabase/supabase-js@2"
+  ];
+  const load = (index) => {
+    if (window.supabase && window.supabase.createClient) return resolve();
+    if (index >= sources.length) return reject(new Error("Supabase SDK unavailable"));
+    const script = document.createElement("script");
+    script.src = sources[index];
+    script.async = true;
+    script.onload = () => {
+      if (window.supabase && window.supabase.createClient) resolve();
+      else load(index + 1);
+    };
+    script.onerror = () => load(index + 1);
+    document.head.appendChild(script);
+  };
+  load(0);
+});
+</script>
 <style>
 :root{font-family:Tahoma,Arial,sans-serif;color:#182544;background:#f4f6fc;--navy:#14213d;--blue:#4966df;--violet:#7956c8;--muted:#77839b;--line:#e7ebf4;--soft:#f7f8fd}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 90% 0%,#edf0ff 0,transparent 32%),#f4f6fc;color:#182544}header{position:relative;overflow:hidden;background:linear-gradient(118deg,#101b34 0%,#263e78 58%,#7052b6 100%);color:white;padding:30px max(5%,calc((100% - 1160px)/2));box-shadow:0 12px 35px #17264b1a}header:after{content:"";position:absolute;width:260px;height:260px;border:1px solid #ffffff20;border-radius:50%;left:-75px;top:-145px;box-shadow:0 0 0 28px #ffffff08,0 0 0 58px #ffffff06}header h1{margin:0 0 9px;font-size:clamp(24px,4vw,34px);letter-spacing:-.5px}header div{color:#e1e7ff;font-size:14px;line-height:1.8}main{max-width:1160px;margin:28px auto;padding:0 18px}.card{background:#fff;border:1px solid var(--line);border-radius:19px;padding:23px;margin-bottom:18px;box-shadow:0 8px 28px #182c5810}h2{font-size:19px;margin:0 0 15px;color:#1c2b4d}label{display:block;font-size:13px;font-weight:bold;margin:13px 0 7px;color:#45516c}input,select{width:100%;padding:13px 14px;border:1px solid #dce3ef;border-radius:11px;font:inherit;color:#1b2948;background:#fff;outline:none;transition:.2s}input:focus,select:focus{border-color:#7186ed;box-shadow:0 0 0 3px #4966df18}button{border:0;border-radius:11px;padding:12px 18px;font-weight:bold;background:linear-gradient(120deg,#405bd2,#7057c6);color:white;cursor:pointer;margin-top:12px;transition:transform .18s,box-shadow .18s;box-shadow:0 5px 13px #405bd225}button:hover{transform:translateY(-1px);box-shadow:0 8px 18px #405bd238}button:disabled{opacity:.6;cursor:wait;transform:none}button.alt{background:#eef1ff;color:#4056b5;box-shadow:none}button.danger{background:#fff0f0;color:#a22;box-shadow:none}form{max-width:620px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}.metric{position:relative;overflow:hidden;background:linear-gradient(145deg,#fafbff,#f1f4ff);border:1px solid #e6eaf7;border-radius:15px;padding:18px}.metric:after{content:"";position:absolute;width:76px;height:76px;border-radius:50%;background:#dce4ff65;left:-28px;bottom:-40px}.metric b{display:block;font-size:29px;color:#344fb5;margin-bottom:5px}.metric span{font-size:13px;color:#66738d}.muted{color:var(--muted);font-size:13px;line-height:1.8}.hidden{display:none!important}.msg{padding:12px 14px;background:#eef4ff;border:1px solid #e1e9ff;border-radius:11px;margin:13px 0;font-size:13px;white-space:pre-wrap;color:#344b8c}.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.row>*{flex:1;min-width:130px}table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;min-width:700px}td,th{text-align:right;padding:13px 12px;border-bottom:1px solid #edf0f6}th{color:#596783;background:#f7f8fc;font-size:12px;white-space:nowrap}tbody tr:hover{background:#fafbff}.scroll{overflow:auto;border:1px solid #edf0f6;border-radius:12px}.status{padding:5px 9px;border-radius:20px;background:#edf1ff}.card>h2:before{content:"";display:inline-block;width:5px;height:18px;border-radius:8px;background:linear-gradient(#4966df,#8b65d2);vertical-align:-4px;margin-left:9px}#app>.card:first-child{background:linear-gradient(120deg,#fff,#f7f8ff)}#publicLink{direction:ltr;text-align:left;font-size:13px}input[type=checkbox]{width:auto;accent-color:#4966df}footer{text-align:center;color:#8a94a8;padding:28px;font-size:12px}
@@ -37,6 +58,7 @@
 </section>
 </main><footer>Taalim Smart AI · النسخة المتصلة بقاعدة Supabase</footer>
 <script>
+window.__supabaseReady.then(() => {
 const SUPABASE_URL='https://joixktocuvosaophirnw.supabase.co';
 const SUPABASE_KEY='sb_publishable_Y077fWMObr3Q3X1mSI5fIA_dH1YX0kq';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -58,4 +80,11 @@ $('addLeadBtn').onclick=async()=>{const name=$('leadName').value.trim(),phone=$(
 $('copyPublicLink').onclick=async()=>{try{await navigator.clipboard.writeText($('publicLink').value);note('shareMsg','تم نسخ رابط التسجيل. يمكنك مشاركته مع الطلاب.')}catch(e){$('publicLink').select();note('shareMsg','حدد الرابط وانسخه يدوياً.')}};
 $('logoutBtn').onclick=async()=>{await db.auth.signOut();orgId=null;await refreshSession()};
 db.auth.onAuthStateChange(()=>{setTimeout(refreshSession,0)});refreshSession();
+}).catch(() => {
+  const message = document.getElementById('authMsg');
+  if (message) {
+    message.textContent = 'تعذر تحميل مكتبة الاتصال. تحقق من الإنترنت ثم أعد تحميل الصفحة.';
+    message.classList.remove('hidden');
+  }
+});
 </script></body></html>
