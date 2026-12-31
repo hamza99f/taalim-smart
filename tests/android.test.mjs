@@ -254,6 +254,13 @@ test('launcher icons, adaptive icons and splash screens exist at every density',
   assert.deepEqual(pngSize(path.join(ROOT, 'store/play/feature-graphic-1024x500.png')), { width: 1024, height: 500 });
 });
 
+test('release APK collection handles the unsigned Gradle output name', () => {
+  const wf = read(ROOT, '.github/workflows/build-android.yml');
+  assert.ok(wf.includes('apk/release/*.apk'), 'release apk located by glob');
+  assert.ok(wf.includes('*unsigned*) SUFFIX="release-unsigned"'), 'unsigned apk named honestly');
+  assert.ok(!wf.includes('cp android/app/build/outputs/apk/release/app-release.apk'), 'no hard-coded signed output path');
+});
+
 test('CI workflow builds, verifies and publishes signed-capable Android artifacts', () => {
   const workflow = read(ROOT, '.github/workflows/build-android.yml');
   assert.match(workflow, /npm ci/);
