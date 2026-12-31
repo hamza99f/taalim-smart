@@ -1,4 +1,4 @@
-# Taalim Smart AI
+# Taalim Smart
 
 منصة ويب لإدارة المؤسسات التعليمية ومراكز اللغات والتكوين، متصلة بمشروع Supabase حالي.
 Plateforme web de gestion des établissements d'enseignement et de formation, connectée à Supabase.
@@ -21,7 +21,8 @@ Plateforme web de gestion des établissements d'enseignement et de formation, co
 | `about.html` | About |
 | `services.html` | Services |
 | `login.html` | Email/password login |
-| `register.html` | User registration + confirmation resend |
+| `register.html` | Student/institution account registration + confirmation resend |
+| `confirm-email.html` | Confirmation-pending page: resend with cooldown, Gmail/Spam guidance |
 | `reset-password.html` | Password recovery and update |
 | `register-institution.html` | Institution registration (owner-linked) |
 | `dashboard.html` | Protected institution dashboard (stats, courses, leads, settings) |
@@ -36,6 +37,20 @@ Plateforme web de gestion des établissements d'enseignement et de formation, co
 Legacy `/Taalim_Smart_AI_Connected.html`, root `Taalim_Smart_AI_Connected.html`, root
 `Taalim_Smart_AI_Public.html` and `/site/*` paths redirect to the current pages so existing links work.
 `Taalim_Smart_AI_Demo_v2.html` is an offline prototype kept for reference only and is not linked from the platform.
+
+## Branding
+
+The only displayed product name is **Taalim Smart**. Legacy technical file names and paths
+(`Taalim_Smart_AI_Public.html`, `Taalim_Smart_AI_Connected.html`, `Taalim_Smart_AI_Demo_v2.html`,
+repository, Supabase project ref) are intentionally unchanged so existing links and integrations keep
+working.
+
+## Email confirmation
+
+See **[docs/EMAIL_DELIVERY.md](docs/EMAIL_DELIVERY.md)** for the confirmation/recovery diagnosis, the
+four-state evidence model (request accepted → SMTP attempted → SMTP accepted → delivery confirmed),
+Gmail SMTP limits, and free/low-cost alternatives (Resend, Brevo, SendGrid, Mailgun, SES) with the exact
+configuration the project owner must apply. Email confirmation is **never** disabled in this codebase.
 
 ## Local development & tests
 

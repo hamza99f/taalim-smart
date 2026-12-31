@@ -1,4 +1,4 @@
-name: Deploy Taalim Smart AI to GitHub Pages
+name: Deploy Taalim Smart to GitHub Pages
 
 on:
   push:

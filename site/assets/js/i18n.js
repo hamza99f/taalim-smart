@@ -1,4 +1,4 @@
-/* Arabic / French dictionary for Taalim Smart AI. Default: Arabic (RTL). */
+/* Arabic / French dictionary for Taalim Smart. Default: Arabic (RTL). */
 window.TaalimI18n = {
   defaultLang: 'ar',
   dict: {
@@ -70,7 +70,7 @@ window.TaalimI18n = {
     'home.bandCta': { ar: 'إنشاء حساب مؤسسة ←', fr: 'Créer un établissement ←' },
 
     /* About */
-    'about.eyebrow': { ar: 'عن Taalim Smart AI', fr: 'À propos de Taalim Smart AI' },
+    'about.eyebrow': { ar: 'عن Taalim Smart', fr: 'À propos de Taalim Smart' },
     'about.title': { ar: 'نحو إدارة تعليمية أكثر تنظيماً وشفافية', fr: 'Vers une gestion éducative plus organisée et transparente' },
     'about.lead': { ar: 'تُبنى المنصة لخدمة مراكز اللغات ومؤسسات التكوين التي تحتاج إلى أدوات عملية، آمنة، وسهلة الاستعمال لمتابعة الطلبات والدورات.', fr: 'La plateforme accompagne les centres de langues et organismes de formation qui ont besoin d’outils fiables et simples.' },
     'about.missionTitle': { ar: 'مهمتنا', fr: 'Notre mission' },
@@ -134,11 +134,14 @@ window.TaalimI18n = {
     'auth.consentRequired': { ar: 'يرجى الموافقة على سياسة الخصوصية.', fr: 'Veuillez accepter la politique de confidentialité.' },
     'auth.invalidCredentials': { ar: 'البريد أو كلمة المرور غير صحيحة، أو لم يتم تأكيد البريد بعد.', fr: 'E-mail ou mot de passe incorrect, ou adresse non confirmée.' },
     'auth.confirmRequired': { ar: 'تم إنشاء الحساب. افتح رسالة التأكيد في بريدك ثم سجّل الدخول.', fr: 'Compte créé. Ouvrez l’e-mail de confirmation puis connectez-vous.' },
+    'auth.emailNotConfirmed': { ar: 'لم يتم تأكيد هذا البريد بعد. افتح رسالة التأكيد أو أعد إرسالها من الصفحة التالية:', fr: 'Cette adresse n’est pas encore confirmée. Ouvrez l’e-mail de confirmation ou renvoyez-le depuis la page suivante :' },
+    'auth.goConfirm': { ar: 'صفحة تأكيد البريد', fr: 'Page de confirmation' },
     'auth.rateLimit': { ar: 'تم بلوغ حد إرسال الرسائل. انتظر قليلاً وتحقق من صندوق البريد وSpam.', fr: 'Limite d’envoi atteinte. Patientez et vérifiez vos courriers / Spam.' },
     'auth.resetSent': { ar: 'تم إرسال رابط الاستعادة. تحقق من بريدك الإلكتروني وSpam.', fr: 'Lien envoyé. Vérifiez votre boîte de réception et vos Spam.' },
     'auth.newPassword': { ar: 'كلمة المرور الجديدة', fr: 'Nouveau mot de passe' },
     'auth.updatePassword': { ar: 'تحديث كلمة المرور', fr: 'Mettre à jour le mot de passe' },
     'auth.passwordUpdated': { ar: 'تم تحديث كلمة المرور بنجاح. يمكنك تسجيل الدخول الآن.', fr: 'Mot de passe mis à jour. Vous pouvez vous connecter.' },
+    'auth.resetExpired': { ar: 'رابط الاستعادة غير صالح أو منتهي الصلاحية. اطلب رابطاً جديداً.', fr: 'Lien de réinitialisation invalide ou expiré. Demandez un nouveau lien.' },
     'auth.networkError': { ar: 'تعذر الاتصال بالخدمة. تحقق من الإنترنت ثم أعد المحاولة.', fr: 'Connexion au service impossible. Vérifiez votre réseau puis réessayez.' },
     'auth.asideTitle': { ar: 'مساحة واحدة لكل مؤسسة', fr: 'Un espace dédié à chaque établissement' },
     'auth.asideText': { ar: 'حسابك هو بوابة إدارة دوراتك وطلبات التسجيل بأمان.', fr: 'Votre compte est la porte sécurisée de vos cours et inscriptions.' },
@@ -240,6 +243,7 @@ window.TaalimI18n = {
     'dash.instSaved': { ar: 'تم حفظ معلومات المؤسسة.', fr: 'Informations de l’établissement enregistrées.' },
     'dash.leadSaved': { ar: 'تم حفظ الطلب في قاعدة البيانات.', fr: 'Demande enregistrée dans la base de données.' },
     'dash.courseSaved': { ar: 'تم حفظ الدورة.', fr: 'Cours enregistré.' },
+    'dash.courseDescSkipped': { ar: 'تم حفظ الدورة بدون الوصف (يُفعّل بعد تطبيق ترحيل قاعدة البيانات).', fr: 'Cours enregistré sans description (activée après application de la migration).' },
     'dash.deleted': { ar: 'تم الحذف.', fr: 'Suppression effectuée.' },
     'dash.statusUpdated': { ar: 'تم تحديث الحالة.', fr: 'Statut mis à jour.' },
     'dash.loadError': { ar: 'تعذر تحميل بيانات المؤسسة.', fr: 'Impossible de charger les données de l’établissement.' },
@@ -309,7 +313,7 @@ window.TaalimI18n = {
     'privacy.title': { ar: 'سياسة الخصوصية', fr: 'Politique de confidentialité' },
     'privacy.sub': { ar: 'كيف نجمع بياناتك ونحميها ونستعملها داخل المنصة.', fr: 'Comment nous collectons, protégeons et utilisons vos données.' },
     'terms.title': { ar: 'شروط الاستخدام', fr: 'Conditions d’utilisation' },
-    'terms.sub': { ar: 'القواعد العامة لاستعمال منصة Taalim Smart AI.', fr: 'Règles générales d’utilisation de Taalim Smart AI.' },
+    'terms.sub': { ar: 'القواعد العامة لاستعمال منصة Taalim Smart.', fr: 'Règles générales d’utilisation de Taalim Smart.' },
 
     /* Public school page */
     'public.loading': { ar: 'جاري تحميل الدورات...', fr: 'Chargement des cours...' },
@@ -332,10 +336,34 @@ window.TaalimI18n = {
     'public.consent': { ar: 'أوافق على استعمال معلوماتي للتواصل معي بخصوص طلبي.', fr: 'J’accepte que mes données soient utilisées pour me contacter au sujet de ma demande.' },
     'public.send': { ar: 'إرسال الطلب', fr: 'Envoyer la demande' },
     'public.sending': { ar: 'جاري الإرسال...', fr: 'Envoi en cours...' },
-    'public.poweredBy': { ar: 'مدعوم بواسطة Taalim Smart AI', fr: 'Propulsé par Taalim Smart AI' },
+    'public.poweredBy': { ar: 'مدعوم بواسطة Taalim Smart', fr: 'Propulsé par Taalim Smart' },
 
     /* 404 */
     'notfound.title': { ar: 'الصفحة غير موجودة', fr: 'Page introuvable' },
-    'notfound.desc': { ar: 'قد يكون الرابط تغيّر أو أن الصفحة نُقلت. يمكنك العودة إلى الرئيسية.', fr: 'Le lien a peut-être changé. Vous pouvez revenir à l’accueil.' }
+    'notfound.desc': { ar: 'قد يكون الرابط تغيّر أو أن الصفحة نُقلت. يمكنك العودة إلى الرئيسية.', fr: 'Le lien a peut-être changé. Vous pouvez revenir à l’accueil.' },
+
+    /* Email confirmation & account types */
+    'auth.accountType': { ar: 'نوع الحساب', fr: 'Type de compte' },
+    'auth.typeStudent': { ar: 'طالب / متعلم', fr: 'Étudiant / Apprenant' },
+    'auth.typeInstitution': { ar: 'مسؤول مؤسسة تعليمية', fr: 'Administrateur d’établissement' },
+    'auth.emailExists': { ar: 'هذا البريد مسجّل مسبقاً. سجّل الدخول أو أعد إرسال رسالة التأكيد إذا لم تكن قد أكّدت حسابك.', fr: 'Cette adresse est déjà enregistrée. Connectez-vous ou renvoyez l’e-mail de confirmation si votre compte n’est pas confirmé.' },
+    'auth.confirmed': { ar: 'تم تأكيد بريدك الإلكتروني بنجاح. مرحباً بك في Taalim Smart!', fr: 'Votre adresse e-mail est confirmée. Bienvenue sur Taalim Smart !' },
+    'auth.resendConfirmation': { ar: 'إعادة إرسال رسالة التأكيد', fr: 'Renvoyer l’e-mail de confirmation' },
+    'confirm.title': { ar: 'تأكيد البريد الإلكتروني', fr: 'Confirmer votre adresse e-mail' },
+    'confirm.sub': { ar: 'لإتمام إنشاء الحساب، افتح رابط التأكيد المرسل إلى بريدك الإلكتروني.', fr: 'Pour finaliser la création du compte, ouvrez le lien de confirmation envoyé par e-mail.' },
+    'confirm.pendingFor': { ar: 'بانتظار تأكيد البريد:', fr: 'En attente de confirmation pour :' },
+    'confirm.stepsTitle': { ar: 'لماذا لم تصل الرسالة؟', fr: 'Pourquoi le message n’arrive-t-il pas ?' },
+    'confirm.step1': { ar: 'تحقق من البريد الوارد وSpam وPromotions و«كل الرسائل» في Gmail؛ اسم المرسل هو Taalim Smart.', fr: 'Vérifiez Boîte de réception, Spam, Promotions et « Tous les messages » ; l’expéditeur est Taalim Smart.' },
+    'confirm.step2': { ar: 'استعمل زر إعادة الإرسال أدناه بعد انتهاء العدّ التنازلي، وتأكد من كتابة البريد نفسه.', fr: 'Utilisez le bouton de renvoi ci-dessous après le décompte, avec la même adresse e-mail.' },
+    'confirm.step3': { ar: 'إذا لم تصل أي رسالة بعد عدة محاولات، فالمشكل في إعدادات SMTP لدى مالك المنصة (افحص سجلات Supabase Auth). لا يمكن للواجهة إصلاح خادم البريد.', fr: 'Si aucun message n’arrive après plusieurs essais, la configuration SMTP du propriétaire est en cause (consultez les journaux Supabase Auth). L’interface ne peut pas réparer le serveur de messagerie.' },
+    'confirm.cooldown': { ar: 'يمكنك إعادة الإرسال بعد {seconds} ثانية', fr: 'Renvoyer dans {seconds} secondes' },
+    'confirm.sent': { ar: 'تم طلب إعادة إرسال رسالة التأكيد. افتح رابط التأكيد ثم ارجع لتسجيل الدخول.', fr: 'Renvoi demandé. Ouvrez le lien de confirmation puis connectez-vous.' },
+    'confirm.alreadyConfirmed': { ar: 'لديك حساب مؤكّد بالفعل؟', fr: 'Votre compte est déjà confirmé ?' },
+    'confirm.emailLabel': { ar: 'البريد الإلكتروني المراد تأكيده', fr: 'Adresse e-mail à confirmer' },
+    'student.coursesTitle': { ar: 'الدورات المتاحة في المؤسسة', fr: 'Cours disponibles dans cet établissement' },
+    'student.apply': { ar: 'تقديم طلب تسجيل ←', fr: 'Envoyer une demande ←' },
+    'student.orgFound': { ar: 'المؤسسة:', fr: 'Établissement :' },
+    'student.welcome': { ar: 'مرحباً بك في فضاء الطالب', fr: 'Bienvenue dans l’espace étudiant' },
+    'student.accountBadge': { ar: 'حساب طالب', fr: 'Compte étudiant' }
   }
 };

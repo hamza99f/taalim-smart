@@ -113,6 +113,9 @@ function makeMock(opts = {}) {
       onAuthStateChange: (cb) => { authListeners.push(cb); return { data: { subscription: { unsubscribe() {} } } }; },
       signInWithPassword: async (args) => {
         calls.auth.push(['signInWithPassword', args]);
+        if (opts.unconfirmed) {
+          return { data: null, error: { code: 'email_not_confirmed', status: 400, message: 'Email not confirmed' } };
+        }
         if (args.email === EMAIL && args.password === PASSWORD) {
           session = { user, access_token: 'fake-access-token' };
           return { data: { user, session }, error: null };
@@ -215,8 +218,8 @@ async function submit(form) {
 
 test('all public pages load without JavaScript errors', async () => {
   const pages = ['index.html', 'about.html', 'services.html', 'login.html', 'register.html',
-    'reset-password.html', 'register-institution.html', 'student.html', 'contact.html',
-    'help.html', 'privacy.html', 'terms.html', '404.html'];
+    'confirm-email.html', 'reset-password.html', 'register-institution.html', 'student.html',
+    'contact.html', 'help.html', 'privacy.html', 'terms.html', '404.html'];
   for (const page of pages) {
     const { errors, document } = await loadPage(page, { settle: 10 });
     assert.deepEqual(errors, [], `${page} errors`);
@@ -288,18 +291,54 @@ test('registration validates inputs and calls Supabase signUp', async () => {
   assert.equal(signUp[1].options.data.full_name, 'Hamza Test');
 });
 
-test('email confirmation required flow shows confirmation message and resend works', async () => {
-  const { document, mock } = await loadPage('register.html', { confirmEmail: true });
+test('email confirmation required flow routes to the confirmation-pending page', async () => {
+  const { document, mock, navCalls } = await loadPage('register.html', { confirmEmail: true });
   document.getElementById('fullName').value = 'Hamza Test';
   document.getElementById('email').value = 'new@school.ma';
   document.getElementById('password').value = 'GoodPass123!';
   document.getElementById('confirmPassword').value = 'GoodPass123!';
   document.getElementById('consent').checked = true;
   await submit(document.getElementById('signupForm'));
-  assert.match(document.getElementById('authMsg').textContent, /رسالة التأكيد|confirmation/i);
-  event(document.getElementById('resendBtn'));
-  await new Promise(r => setTimeout(r, 40));
-  assert.ok(mock.calls.auth.some(c => c[0] === 'resend'));
+  const signUp = mock.calls.auth.find(c => c[0] === 'signUp');
+  assert.ok(signUp, 'signUp called');
+  assert.match(signUp[1].options.emailRedirectTo, /login\.html\?confirmed=1$/);
+  assert.ok(navCalls.some(u => /confirm-email\.html\?email=new%40school\.ma/.test(u)), `nav: ${navCalls}`);
+});
+
+test('confirmation-pending page prefills the address and resends with a cooldown', async () => {
+  const { document, mock, errors } = await loadPage('confirm-email.html?email=new%40school.ma');
+  assert.deepEqual(errors, []);
+  assert.equal(document.getElementById('confirmEmail').value, 'new@school.ma');
+  assert.equal(document.getElementById('pendingBox').classList.contains('hidden'), false);
+  await submit(document.getElementById('confirmForm'));
+  const resend = mock.calls.auth.find(c => c[0] === 'resend');
+  assert.ok(resend, 'resend called');
+  assert.equal(resend[1].email, 'new@school.ma');
+  assert.equal(resend[1].type, 'signup');
+  assert.match(resend[1].options.emailRedirectTo, /login\.html\?confirmed=1$/);
+  assert.match(document.getElementById('confirmMsg').textContent, /إعادة إرسال|Renvoyer|renvoi/i);
+  assert.equal(document.getElementById('resendConfirmBtn').disabled, true, 'cooldown disables the button');
+});
+
+test('confirmed login link shows a success message before redirecting', async () => {
+  const { document, navCalls } = await loadPage('login.html?confirmed=1', { loggedIn: true, settle: 200 });
+  await new Promise(r => setTimeout(r, 1700));
+  assert.match(document.getElementById('authMsg').textContent, /تأكيد|confirmée/i);
+  assert.equal(document.getElementById('authMsg').classList.contains('ok'), true);
+  assert.ok(navCalls.some(u => u.endsWith('dashboard.html')), `nav: ${navCalls}`);
+});
+
+test('login with an unconfirmed address links to the confirmation page', async () => {
+  const { document, navCalls } = await loadPage('login.html', { unconfirmed: true });
+  document.getElementById('email').value = EMAIL;
+  document.getElementById('password').value = PASSWORD;
+  await submit(document.getElementById('loginForm'));
+  const msg = document.getElementById('authMsg');
+  assert.equal(msg.classList.contains('warn'), true);
+  const link = msg.querySelector('a');
+  assert.ok(link, 'message contains a link');
+  assert.match(link.getAttribute('href'), /confirm-email\.html\?email=owner%40school\.ma/);
+  assert.equal(navCalls.length, 0);
 });
 
 test('password reset request calls resetPasswordForEmail', async () => {
@@ -447,6 +486,7 @@ test('profile page shows session data and updates user metadata', async () => {
 test('student portal validates slug, saves links and opens public page', async () => {
   const { document, errors } = await loadPage('student.html');
   assert.deepEqual(errors, []);
+  assert.equal(document.getElementById('studentGuest').classList.contains('hidden'), false);
   document.getElementById('slugInput').value = '!!';
   await submit(document.getElementById('lookupForm'));
   assert.equal(document.getElementById('studentMsg').classList.contains('err'), true);

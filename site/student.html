@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#14213d">
-<meta name="description" content="Taalim Smart AI — منصة ذكية لتدبير المؤسسات التعليمية ومراكز اللغات والتكوين وإدارة طلبات التسجيل.">
-<title>فضاء الطالب | Taalim Smart AI</title>
+<meta name="description" content="Taalim Smart — منصة ذكية لتدبير المؤسسات التعليمية ومراكز اللغات والتكوين وإدارة طلبات التسجيل.">
+<title>فضاء الطالب | Taalim Smart</title>
 <link rel="stylesheet" href="assets/css/app.css">
 
 </head>
 <body data-page="student">
 <header class="site-header">
  <div class="container nav">
-  <a class="brand" href="index.html"><span class="logo">✦</span><span>Taalim Smart AI<small data-i18n="brand.sub"></small></span></a>
+  <a class="brand" href="index.html"><span class="logo">✦</span><span>Taalim Smart<small data-i18n="brand.sub"></small></span></a>
   <nav class="nav-links" aria-label="Navigation">
     <a href="index.html" data-nav="home" data-i18n="nav.home"></a>
     <a href="about.html" data-nav="about" data-i18n="nav.about"></a>
@@ -48,6 +48,26 @@
 <section class="page-hero"><div class="container"><div class="nav-breadcrumb" style="color:#c8d3f5"><a href="index.html" style="color:#fff" data-i18n="nav.home"></a> / <span data-i18n="nav.student"></span></div>
  <h1 data-i18n="student.title"></h1><p data-i18n="student.sub"></p></div></section>
 <section class="section"><div class="container">
+ <div class="card hidden" id="studentAccount" style="margin-bottom:22px">
+  <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between">
+   <div>
+    <span class="status" data-i18n="student.accountBadge"></span>
+    <h2 id="studentName" style="margin:10px 0 4px">—</h2>
+    <p class="muted small" id="studentEmail" dir="ltr">—</p>
+    <p class="muted small hidden" id="studentOrgInfo"></p>
+   </div>
+   <div class="btn-row">
+    <a class="btn btn-outline btn-sm" href="profile.html" data-i18n="nav.profile"></a>
+    <button class="btn btn-ghost btn-sm" id="studentLogout" type="button" data-i18n="nav.logout"></button>
+   </div>
+  </div>
+ </div>
+ <div class="card hidden" id="studentGuest" style="margin-bottom:22px">
+  <h2 data-i18n="student.welcome"></h2>
+  <p class="muted" data-i18n="student.authNote"></p>
+  <div class="btn-row"><a class="btn btn-primary btn-sm" href="login.html" data-i18n="nav.login"></a>
+   <a class="btn btn-outline btn-sm" href="register.html" data-i18n="nav.register"></a></div>
+ </div>
  <div class="grid grid-2">
   <div class="card"><div class="card-title"><h2 data-i18n="student.lookupTitle"></h2></div>
    <p class="muted" data-i18n="student.lookupDesc"></p>
@@ -73,7 +93,7 @@
 <footer class="site-footer">
  <div class="container footer-grid">
   <div>
-   <a class="brand" href="index.html" style="color:#fff"><span class="logo">✦</span><span>Taalim Smart AI</span></a>
+   <a class="brand" href="index.html" style="color:#fff"><span class="logo">✦</span><span>Taalim Smart</span></a>
    <p class="small" style="color:#aebbd8;margin-top:12px" data-i18n="footer.tagline"></p>
   </div>
   <div><h3 data-i18n="footer.platform"></h3>
@@ -94,7 +114,7 @@
    <a href="terms.html" data-i18n="terms.title"></a>
   </div>
  </div>
- <div class="container footer-bottom">© 2026 Taalim Smart AI · <span data-i18n="footer.rights"></span></div>
+ <div class="container footer-bottom">© 2026 Taalim Smart · <span data-i18n="footer.rights"></span></div>
 </footer>
 <div class="toast-stack" id="toastStack" aria-live="polite"></div>
 <script src="assets/js/config.js"></script>
