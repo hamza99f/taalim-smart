@@ -29,6 +29,9 @@ Supabase Edge Function environment variables.
 3. Adds indexes on `leads`, `courses`, `organization_members`.
 4. Creates `contact_messages` with RLS (insert allowed, read restricted to service role).
 5. Creates the `institution-logos` storage bucket (public read, owner/admin write under `<org_id>/`).
+6. Adds the public-lead columns the `public-school` Edge Function writes when missing: `leads.email`,
+   `leads.message`, `leads.preferred_time`, `leads.preferred_language` (`ar|fr|en` check), `leads.consent_at`.
+   Without them those visitor-supplied values are silently dropped by the function's schema-drift retry.
 
 Apply it in **Supabase Dashboard → SQL Editor** (paste and run) or via the Supabase CLI (`supabase db push`).
 The app degrades gracefully if it has not been applied: core institution creation, courses, leads and
@@ -47,7 +50,9 @@ public registration continue to work; extended institution fields, logos and con
 3. **Authentication → Providers → Email**: ensure the email provider is enabled.
 4. **Authentication → Logs → SMTP errors**: confirm the Gmail SMTP connection/auth/limits — see
    `docs/EMAIL_DELIVERY.md`. Add `https://hamza99f.github.io/taalim-smart/**` to Redirect URLs.
-5. **Edge Function `public-school`**: verify it is deployed and that its server-side secrets are set in
-   Supabase (never in the repository). Confirm it accepts the fields sent by `Taalim_Smart_AI_Public.html`.
+5. **Edge Functions**: deploy with `bash scripts/deploy-edge-functions.sh` (see `docs/EDGE_FUNCTIONS.md`):
+   `public-school` with `--no-verify-jwt`, `delete-account` with JWT verification. Confirm the public
+   endpoint accepts the fields sent by `Taalim_Smart_AI_Public.html` (`preferred_time`,
+   `preferred_language`, optional `email`/`message`).
 6. **Database → Policies**: after applying the migration, run a two-account test to confirm organization A
    cannot read or modify organization B's `leads`, `courses` or `organizations` rows.

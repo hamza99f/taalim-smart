@@ -17,6 +17,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import {
   clean,
+  escapeLikePattern,
   isUnknownColumnError,
   isValidKey,
   parseLead,
@@ -63,9 +64,11 @@ function clientIp(req: Request): string {
 // deno-lint-ignore no-explicit-any
 async function loadOrgAndCourses(admin: any, key: string) {
   let query = admin.from("organizations").select("*");
+  // Slugs may contain `_`, which is a wildcard inside LIKE patterns: escape it (and `%`/`\`)
+  // so a crafted slug can never match a different institution.
   query = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(key)
     ? query.eq("id", key)
-    : query.ilike("slug", key);
+    : query.ilike("slug", escapeLikePattern(key));
   const { data: org, error } = await query.maybeSingle();
   if (error) throw error;
   if (!org) return null;

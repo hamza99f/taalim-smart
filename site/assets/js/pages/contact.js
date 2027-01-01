@@ -9,6 +9,7 @@ document.addEventListener('DOMContentLoaded', function () {
   form.addEventListener('submit', async function (e) {
     e.preventDefault();
     T.clearMsg(msg);
+    if (T.$('c_website') && T.$('c_website').value.trim()) return; // honeypot: silently ignore bots
     var name = T.$('cName').value.trim();
     var email = T.$('cEmail').value.trim();
     var subject = T.$('cSubject').value.trim();

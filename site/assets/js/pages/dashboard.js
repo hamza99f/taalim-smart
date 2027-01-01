@@ -1,7 +1,7 @@
 /* Institution dashboard — authenticated, org-scoped CRUD with real Supabase data */
 document.addEventListener('DOMContentLoaded', function () {
   var T = window.Taalim;
-  var state = { org: null, orgId: null, role: null, courses: [], leads: [], courseHasDescription: false };
+  var state = { org: null, orgId: null, role: null, courses: [], leads: [], courseHasDescription: false, editingCourseId: null };
   var loading = T.$('dashLoading');
   var content = T.$('dashContent');
   var setupCard = T.$('setupCard');
@@ -37,8 +37,45 @@ document.addEventListener('DOMContentLoaded', function () {
       return '<div class="course-item"><div><strong>' + T.esc(c.name) + '</strong>' +
         (c.description ? '<div class="muted small">' + T.esc(c.description) + '</div>' : '') +
         '<div class="muted small">' + (c.price != null ? T.esc(c.price) + ' ' + T.esc(c.currency || 'MAD') : '—') + '</div></div>' +
-        '<button type="button" class="btn btn-danger btn-sm" data-delete-course="' + T.esc(c.id) + '">' + T.esc(T.t('dash.delete')) + '</button></div>';
+        '<div class="btn-row">' +
+        '<button type="button" class="btn btn-secondary btn-sm" data-edit-course="' + T.esc(c.id) + '">' + T.esc(T.t('common.edit')) + '</button>' +
+        '<button type="button" class="btn btn-danger btn-sm" data-delete-course="' + T.esc(c.id) + '">' + T.esc(T.t('dash.delete')) + '</button></div></div>';
     }).join('') + '</div>';
+  }
+
+  function preferredLabel(value) {
+    var keys = { morning: 'public.morning', afternoon: 'public.afternoon', evening: 'public.evening', any_time: 'public.anyTime' };
+    return keys[value] ? T.t(keys[value]) : value;
+  }
+
+  function syncCourseFormMode() {
+    var btn = T.$('addCourseBtn');
+    var cancel = T.$('cancelCourseEditBtn');
+    if (btn) btn.textContent = T.t(state.editingCourseId ? 'dash.editCourse' : 'dash.saveCourse');
+    if (cancel) cancel.classList.toggle('hidden', !state.editingCourseId);
+  }
+
+  function resetCourseEdit() {
+    state.editingCourseId = null;
+    var form = T.$('courseForm');
+    if (form) form.reset();
+    syncCourseFormMode();
+    // setBusy() restores the label captured when the submit started (edit mode);
+    // drop that snapshot so it cannot resurrect the stale edit label afterwards.
+    var btn = T.$('addCourseBtn');
+    if (btn) delete btn.dataset.originalLabel;
+  }
+
+  function startEditCourse(id) {
+    var course = state.courses.find(function (c) { return String(c.id) === String(id); });
+    if (!course) return;
+    state.editingCourseId = course.id;
+    T.$('courseName').value = course.name || '';
+    T.$('coursePrice').value = course.price != null ? course.price : '';
+    T.$('courseDesc').value = course.description || '';
+    syncCourseFormMode();
+    T.clearMsg('courseMsg');
+    if (T.$('courseName')) T.$('courseName').focus();
   }
 
   function filteredLeads() {
@@ -60,9 +97,11 @@ document.addEventListener('DOMContentLoaded', function () {
     T.$('leadCountLabel').textContent = T.t('dash.countLabel', { shown: filtered.length, total: state.leads.length });
     T.$('leadEmpty').classList.toggle('hidden', filtered.length > 0);
     rows.innerHTML = filtered.map(function (x) {
+      var contactPrefs = [x.preferred_time ? preferredLabel(x.preferred_time) : '', x.preferred_language || ''].filter(Boolean).join(' · ');
       return '<tr>' +
-        '<td>' + T.esc(x.full_name) + '</td>' +
-        '<td dir="ltr">' + T.esc(x.phone) + '</td>' +
+        '<td>' + T.esc(x.full_name) + (x.message ? '<div class="muted small">' + T.esc(x.message) + '</div>' : '') + '</td>' +
+        '<td dir="ltr">' + T.esc(x.phone) + (contactPrefs ? '<div class="muted small">' + T.esc(contactPrefs) + '</div>' : '') + '</td>' +
+        '<td>' + T.esc(x.email || '—') + '</td>' +
         '<td>' + T.esc(courseName(x.course_id)) + '</td>' +
         '<td>' + T.esc(x.current_level || '—') + '</td>' +
         '<td><select data-status="' + T.esc(x.id) + '" aria-label="' + T.esc(T.t('dash.status')) + '">' + statusOptions(x.status) + '</select></td>' +
@@ -98,7 +137,14 @@ document.addEventListener('DOMContentLoaded', function () {
   function renderAll() {
     T.$('leadTotal').textContent = state.leads.length;
     T.$('leadNew').textContent = state.leads.filter(function (x) { return x.status === 'new'; }).length;
-    T.$('enrolled').textContent = state.leads.filter(function (x) { return x.status === 'enrolled'; }).length;
+    var enrolledCount = state.leads.filter(function (x) { return x.status === 'enrolled'; }).length;
+    T.$('enrolled').textContent = enrolledCount;
+    var conv = T.$('conversionRate');
+    if (conv) conv.textContent = state.leads.length ? Math.round((enrolledCount / state.leads.length) * 100) + '%' : '—';
+    if (state.editingCourseId && !state.courses.some(function (c) { return String(c.id) === String(state.editingCourseId); })) {
+      state.editingCourseId = null;
+      syncCourseFormMode();
+    }
     T.$('courseTotal').textContent = state.courses.length;
     populateStatusFilter();
     renderSelectCourse();
@@ -131,7 +177,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     if (state.role && state.role !== 'owner' && state.role !== 'admin') {
       T.$('saveInstitutionBtn').disabled = true;
-      T.showMsg('instSettingsMsg', T.t('dash.loadError'), 'warn');
+      T.showMsg('instSettingsMsg', T.t('dash.readOnly'), 'warn');
     }
   }
 
@@ -189,6 +235,8 @@ document.addEventListener('DOMContentLoaded', function () {
     } catch (err) { T.toast(T.errText(err), 'err'); }
   });
   T.$('courseList').addEventListener('click', async function (e) {
+    var editBtn = e.target.closest('[data-edit-course]');
+    if (editBtn) { startEditCourse(editBtn.getAttribute('data-edit-course')); return; }
     var btn = e.target.closest('[data-delete-course]');
     if (!btn) return;
     if (!confirm(T.t('dash.confirmDeleteCourse'))) return;
@@ -212,16 +260,38 @@ document.addEventListener('DOMContentLoaded', function () {
     var btn = T.$('addCourseBtn');
     T.setBusy(btn, true);
     try {
+      var db = T.supabase();
+      var editingId = state.editingCourseId;
       var payload = { organization_id: state.orgId, name: name, price: price === '' ? null : Number(price), currency: 'MAD' };
       if (description && state.courseHasDescription) payload.description = description;
-      var res = await T.supabase().from('courses').insert(payload);
-      if (res.error) throw res.error;
-      if (description && !state.courseHasDescription) T.toast(T.t('dash.courseDescSkipped'), 'warn');
-      T.$('courseForm').reset();
-      T.showMsg('courseMsg', T.t('dash.courseSaved'), 'ok');
+      if (editingId) {
+        var upd = await db.from('courses').update(payload).eq('id', editingId).eq('organization_id', state.orgId);
+        if (upd.error && description && payload.description != null) {
+          // Base schema without courses.description: retry without the optional column.
+          var retryPayload = Object.assign({}, payload);
+          delete retryPayload.description;
+          upd = await db.from('courses').update(retryPayload).eq('id', editingId).eq('organization_id', state.orgId);
+          if (!upd.error) T.toast(T.t('dash.courseDescSkipped'), 'warn');
+        }
+        if (upd.error) throw upd.error;
+        resetCourseEdit();
+        T.showMsg('courseMsg', T.t('dash.courseUpdated'), 'ok');
+      } else {
+        var res = await db.from('courses').insert(payload);
+        if (res.error) throw res.error;
+        if (description && !state.courseHasDescription) T.toast(T.t('dash.courseDescSkipped'), 'warn');
+        T.$('courseForm').reset();
+        T.showMsg('courseMsg', T.t('dash.courseSaved'), 'ok');
+      }
       await loadData();
     } catch (err) { T.showMsg('courseMsg', T.errText(err), 'err'); }
     finally { T.setBusy(btn, false); }
+  });
+
+  var cancelCourseEdit = T.$('cancelCourseEditBtn');
+  if (cancelCourseEdit) cancelCourseEdit.addEventListener('click', function () {
+    resetCourseEdit();
+    T.clearMsg('courseMsg');
   });
 
   /* Add lead */
@@ -270,9 +340,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
   /* Export CSV */
   T.$('exportCsvBtn').addEventListener('click', function () {
-    var csv = [['name', 'phone', 'course', 'level', 'status', 'created_at']];
-    state.leads.forEach(function (x) {
-      csv.push([x.full_name, x.phone, courseName(x.course_id), x.current_level, x.status, x.created_at].map(function (v) {
+    var csv = [['name', 'phone', 'email', 'course', 'level', 'message', 'preferred_time', 'preferred_language', 'status', 'created_at']];
+    filteredLeads().forEach(function (x) {
+      csv.push([x.full_name, x.phone, x.email, courseName(x.course_id), x.current_level, x.message, x.preferred_time, x.preferred_language, x.status, x.created_at].map(function (v) {
         return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
       }));
     });

@@ -5,6 +5,12 @@
 <meta name="theme-color" content="#14213d">
 <meta name="description" content="Taalim Smart — منصة ذكية لتدبير المؤسسات التعليمية ومراكز اللغات والتكوين وإدارة طلبات التسجيل.">
 <title>لوحة المؤسسة | Taalim Smart</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="apple-touch-icon" href="assets/icon-512.png">
+<meta property="og:title" content="Taalim Smart">
+<meta property="og:description" content="Taalim Smart — منصة ذكية لتدبير المؤسسات التعليمية ومراكز اللغات والتكوين وإدارة طلبات التسجيل.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://hamza99f.github.io/taalim-smart/assets/icon-512.png">
 <link rel="stylesheet" href="assets/css/app.css">
 
 </head>
@@ -80,10 +86,11 @@
   </div>
 
   <section id="viewOverview" class="dash-view">
-   <div class="grid grid-4" style="margin-bottom:18px">
+   <div class="grid grid-5" style="margin-bottom:18px">
     <div class="metric"><b id="leadTotal">0</b><span data-i18n="dash.leadTotal"></span></div>
     <div class="metric"><b id="leadNew">0</b><span data-i18n="dash.leadNew"></span></div>
     <div class="metric"><b id="enrolled">0</b><span data-i18n="dash.enrolled"></span></div>
+    <div class="metric"><b id="conversionRate">—</b><span data-i18n="dash.conversion"></span></div>
     <div class="metric"><b id="courseTotal">0</b><span data-i18n="dash.courseTotal"></span></div>
    </div>
    <div class="grid grid-2">
@@ -107,7 +114,10 @@
       <label for="coursePrice" data-i18n="dash.coursePrice"></label><input id="coursePrice" type="number" min="0" step="0.01">
       <label for="courseDesc" data-i18n="dash.courseDesc"></label><textarea id="courseDesc" maxlength="500"></textarea>
       <div id="courseMsg" class="msg hidden" role="alert"></div>
-      <button class="btn btn-primary" id="addCourseBtn" type="submit" data-i18n="dash.saveCourse"></button>
+      <div class="btn-row">
+       <button class="btn btn-primary" id="addCourseBtn" type="submit" data-i18n="dash.saveCourse"></button>
+       <button class="btn btn-ghost hidden" id="cancelCourseEditBtn" type="button" data-i18n="common.cancel"></button>
+      </div>
      </form>
     </div>
     <div class="card"><div class="card-title"><h2 data-i18n="dash.courseList"></h2></div>
@@ -138,7 +148,7 @@
     </div>
     <div class="btn-row" style="margin-bottom:10px"><button class="btn btn-secondary btn-sm" id="exportCsvBtn" type="button">↓ <span data-i18n="dash.exportCsv"></span></button><span id="leadCountLabel" class="muted"></span></div>
     <div class="table-wrap"><table><thead><tr>
-     <th data-i18n="dash.name"></th><th data-i18n="dash.phone"></th><th data-i18n="dash.course"></th>
+     <th data-i18n="dash.name"></th><th data-i18n="dash.phone"></th><th data-i18n="auth.email"></th><th data-i18n="dash.course"></th>
      <th data-i18n="dash.level"></th><th data-i18n="dash.status"></th><th data-i18n="dash.date"></th><th data-i18n="dash.delete"></th>
     </tr></thead><tbody id="leadRows"></tbody></table></div>
     <div id="leadEmpty" class="empty-state hidden"><span class="ico">⌕</span><p data-i18n="common.noData"></p></div>

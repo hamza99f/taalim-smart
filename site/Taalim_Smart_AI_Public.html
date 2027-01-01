@@ -3,7 +3,14 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#17264a">
+<meta name="description" content="Taalim Smart — صفحة التسجيل العمومية للمؤسسات التعليمية ومراكز اللغات والتكوين: اطّلع على الدورات وأرسل طلب التسجيل.">
 <title>التسجيل في المؤسسة | Taalim Smart</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="apple-touch-icon" href="assets/icon-512.png">
+<meta property="og:title" content="Taalim Smart">
+<meta property="og:description" content="Taalim Smart — صفحة التسجيل العمومية للمؤسسات التعليمية ومراكز اللغات والتكوين: اطّلع على الدورات وأرسل طلب التسجيل.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://hamza99f.github.io/taalim-smart/assets/icon-512.png">
 <link rel="stylesheet" href="assets/css/app.css">
 </head>
 <body data-page="public">
@@ -21,7 +28,7 @@
  </div>
 </header>
 <main id="main">
-<section class="public-hero"><h1 id="orgName"></h1><p id="orgDesc"></p></section>
+<section class="public-hero"><img id="orgLogo" class="hidden" alt="" style="width:96px;height:96px;object-fit:contain;margin:0 auto 14px;border-radius:16px;background:rgba(255,255,255,.12);padding:8px"><h1 id="orgName"></h1><p id="orgDesc"></p></section>
 <div class="public-wrap">
  <section class="card" style="margin-bottom:16px"><div class="card-title"><h2 data-i18n="public.coursesTitle"></h2></div>
   <div id="courses" class="grid"><p class="muted" data-i18n="public.loading"></p></div>
@@ -33,12 +40,16 @@
    <input id="f_full_name" name="full_name" required minlength="2" maxlength="100" autocomplete="name">
    <label for="f_phone" data-i18n="public.phone"></label>
    <input id="f_phone" name="phone" type="tel" inputmode="tel" required maxlength="22" autocomplete="tel">
+   <label for="f_email" data-i18n="public.email"></label>
+   <input id="f_email" name="email" type="email" inputmode="email" maxlength="160" autocomplete="email">
+   <label for="f_message" data-i18n="public.message"></label>
+   <textarea id="f_message" name="message" maxlength="1000" rows="3"></textarea>
    <label for="courseSelect" data-i18n="dash.leadCourse"></label>
    <select name="course_id" id="courseSelect"><option value="" data-i18n="public.courseOptional"></option></select>
    <label for="f_level" data-i18n="public.level"></label>
    <input id="f_level" name="current_level" maxlength="80">
    <label for="f_time" data-i18n="public.time"></label>
-   <select id="f_time" name="preferred_contact_time">
+   <select id="f_time" name="preferred_time">
     <option value="" data-i18n="public.anyTime"></option>
     <option value="morning" data-i18n="public.morning"></option>
     <option value="afternoon" data-i18n="public.afternoon"></option>

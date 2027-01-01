@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard.html
+Disallow: /profile.html
+Disallow: /login.html
+Disallow: /register.html
+Disallow: /confirm-email.html
+Disallow: /reset-password.html
+
+Sitemap: https://hamza99f.github.io/taalim-smart/sitemap.xml

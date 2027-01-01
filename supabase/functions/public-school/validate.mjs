@@ -11,9 +11,22 @@ export const OPTIONAL_LEAD_COLUMNS = new Set([
   "email",
   "message",
   "preferred_time",
+  "preferred_language",
   "consent_at",
   "updated_at",
 ]);
+
+/** Contact languages offered by the public form; anything else is dropped, never stored raw. */
+export const LEAD_LANGUAGES = new Set(["ar", "fr", "en"]);
+
+/**
+ * Escape a user-supplied slug for use inside a PostgreSQL `ilike` pattern.
+ * Without this, `_` (allowed in slugs) acts as a single-character wildcard and
+ * `%`/`\` could widen the match to a different institution.
+ */
+export function escapeLikePattern(value) {
+  return String(value ?? "").replace(/[\\%_]/g, (ch) => "\\" + ch);
+}
 
 const ORG_PUBLIC_FIELDS = ["id", "name", "slug", "city", "phone", "email", "description", "institution_type", "address", "logo_url"];
 
@@ -54,7 +67,11 @@ export function parseLead(body, allowedCourseIds = []) {
   const email = clean(input.email, 160);
   const message = clean(input.message, 1000);
   const level = clean(input.current_level ?? input.level, 80);
-  const preferred = clean(input.preferred_time, 80);
+  // The form historically submitted `preferred_contact_time`; accept both names so
+  // already-shared/cached pages never lose the visitor's preferred contact time.
+  const preferred = clean(input.preferred_time ?? input.preferred_contact_time, 80);
+  const languageRaw = clean(input.preferred_language ?? input.language ?? "", 10).toLowerCase();
+  const language = LEAD_LANGUAGES.has(languageRaw) ? languageRaw : "";
   const courseId = clean(input.course_id, 60);
   const consent = input.consent === true || input.consent === "true" || input.consent === "on";
 
@@ -77,6 +94,7 @@ export function parseLead(body, allowedCourseIds = []) {
   if (message) lead.message = message;
   if (level) lead.current_level = level;
   if (preferred) lead.preferred_time = preferred;
+  if (language) lead.preferred_language = language;
   return { ok: true, key, lead };
 }
 

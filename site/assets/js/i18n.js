@@ -239,6 +239,9 @@ window.TaalimI18n = {
     'dash.status': { ar: 'الحالة', fr: 'Statut' },
     'dash.date': { ar: 'التاريخ', fr: 'Date' },
     'dash.delete': { ar: 'حذف', fr: 'Supprimer' },
+    'dash.editCourse': { ar: 'تعديل الدورة', fr: 'Modifier le cours' },
+    'dash.courseUpdated': { ar: 'تم تحديث الدورة.', fr: 'Cours mis à jour.' },
+    'dash.readOnly': { ar: 'حسابك الحالي للعرض فقط: تعديل إعدادات المؤسسة متاح للمالك والمسؤول فقط.', fr: 'Compte en lecture seule : la modification de l’établissement est réservée au propriétaire et aux administrateurs.' },
     'dash.confirmDeleteLead': { ar: 'هل تريد حذف هذا الطلب نهائياً؟', fr: 'Supprimer définitivement cette demande ?' },
     'dash.confirmDeleteCourse': { ar: 'هل تريد حذف هذه الدورة؟', fr: 'Supprimer ce cours ?' },
     'dash.exportCsv': { ar: 'تصدير CSV', fr: 'Exporter CSV' },
@@ -329,6 +332,8 @@ window.TaalimI18n = {
     'public.noCourses': { ar: 'لا توجد دورات منشورة حالياً. يمكنك إرسال طلب استفسار عام.', fr: 'Aucun cours publié pour le moment. Vous pouvez envoyer une demande générale.' },
     'public.formTitle': { ar: 'طلب التسجيل أو الاستفسار', fr: 'Demande d’inscription ou de renseignement' },
     'public.formDesc': { ar: 'املأ المعلومات التالية وسنتواصل معك لتأكيد التفاصيل.', fr: 'Remplissez les informations ci-dessous pour être contacté.' },
+    'public.email': { ar: 'البريد الإلكتروني (اختياري)', fr: 'Adresse e-mail (optionnel)' },
+    'public.message': { ar: 'رسالتك (اختياري)', fr: 'Votre message (optionnel)' },
     'public.fullName': { ar: 'الاسم الكامل', fr: 'Nom complet' },
     'public.phone': { ar: 'رقم الهاتف', fr: 'Téléphone' },
     'public.courseOptional': { ar: 'اختياري — أريد معلومات عامة', fr: 'Optionnel — Renseignements généraux' },
@@ -344,7 +349,6 @@ window.TaalimI18n = {
     'public.sending': { ar: 'جاري الإرسال...', fr: 'Envoi en cours...' },
     'public.applyCourse': { ar: 'تقديم طلب لهذه الدورة', fr: 'Demander ce cours' },
     'public.courseRequested': { ar: 'تم اختيار الدورة. أكمل بياناتك أسفله.', fr: 'Cours sélectionné. Complétez le formulaire ci-dessous.' },
-    'public.coursesTitle2': { ar: 'الدورات المتاحة', fr: 'Cours disponibles' },
     'public.poweredBy': { ar: 'مدعوم بواسطة Taalim Smart', fr: 'Propulsé par Taalim Smart' },
 
     /* 404 */

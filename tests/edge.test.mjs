@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 import {
   clean,
+  escapeLikePattern,
   isValidKey,
   isUnknownColumnError,
   parseLead,
@@ -115,6 +116,43 @@ test('schema-drift fallback retries without the optional columns only', () => {
   assert.equal(isUnknownColumnError({ code: '42703' }), true);
   assert.equal(isUnknownColumnError({ message: 'column leads.email does not exist' }), true);
   assert.equal(isUnknownColumnError({ code: '23505' }), false);
+});
+
+test('legacy preferred_contact_time name and preferred_language are preserved, unknown languages dropped', () => {
+  const parsed = parseLead({
+    ...validLead,
+    preferred_contact_time: 'evening',
+    preferred_language: 'FR',
+    message: '  Je veux des infos  ',
+  }, []);
+  assert.equal(parsed.ok, true);
+  assert.equal(parsed.lead.preferred_time, 'evening', 'legacy field name must not lose the value');
+  assert.equal(parsed.lead.preferred_language, 'fr', 'language is normalised to the whitelist');
+  assert.equal(parsed.lead.message, 'Je veux des infos');
+  const canonical = parseLead({ ...validLead, preferred_time: 'morning', preferred_language: 'ar' }, []);
+  assert.equal(canonical.lead.preferred_time, 'morning');
+  assert.equal(canonical.lead.preferred_language, 'ar');
+  const junk = parseLead({ ...validLead, preferred_language: '<script>' }, []);
+  assert.equal(junk.lead.preferred_language, undefined, 'non-whitelisted language is never stored');
+  const base = withoutOptionalColumns({ ...parsed.lead, organization_id: 'o1' });
+  assert.equal(base.preferred_language, undefined, 'schema-drift fallback drops the optional column');
+  assert.equal(base.preferred_time, undefined);
+});
+
+test('LIKE patterns are escaped so slug underscores cannot match a different institution', () => {
+  assert.equal(escapeLikePattern('british_language'), 'british\\_language');
+  assert.equal(escapeLikePattern('a%b\\c'), 'a\\%b\\\\c');
+  assert.equal(escapeLikePattern('plain-slug'), 'plain-slug');
+  const src = read('supabase/functions/public-school/index.ts');
+  assert.match(src, /ilike\("slug", escapeLikePattern\(key\)\)/, 'GET lookup escapes LIKE wildcards');
+});
+
+test('the migration creates the public-lead columns the function writes', () => {
+  const sql = read('supabase/migrations/20261231000001_extend_institution_and_contact.sql');
+  for (const col of ['email', 'message', 'preferred_time', 'preferred_language', 'consent_at']) {
+    assert.match(sql, new RegExp(`column_name = '${col}'`), `migration adds leads.${col} when missing`);
+  }
+  assert.match(sql, /preferred_language in \('ar', 'fr', 'en'\)/, 'language restricted by a check constraint');
 });
 
 test('slug/id keys are validated before touching the database', () => {

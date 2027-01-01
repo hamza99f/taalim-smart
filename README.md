@@ -94,8 +94,9 @@ content-rating answers: **[docs/play-store/README.md](docs/play-store/README.md)
 ## Testing & audit
 
 - `tests/app.test.mjs` — 24 workflow tests (registration, confirmation, login, dashboard CRUD, public leads, FAQ, legal pages).
-- `tests/audit.test.mjs` — 24 functional-audit tests: every page loads error-free, links/nav/footer resolve, language switch localises titles and direction, forms validate, protected pages redirect, dashboard/CRUD/logout, public course → application path, student portal, institution onboarding and draft restore, contact form, accessibility landmarks.
-- `tests/android.test.mjs` — 15 tests: Capacitor config, manifest/permissions/deep link, Gradle signing rules, committed-icon coverage, CI workflow, and the native bridge (back button, deep links, offline banner, external links, splash/status bar) in a real DOM with mocked plugins.
+- `tests/audit.test.mjs` — 34 functional-audit tests: every page loads error-free, links/nav/footer resolve, language switch localises titles and direction, forms validate, protected pages redirect, dashboard/CRUD/logout, course editing and conversion rate, public course → application path (logo, e-mail/message/preferences payload), student portal (slug and `?id=` links), institution onboarding and draft restore, contact form, accessibility landmarks.
+- `tests/android.test.mjs` — 16 tests: Capacitor config, manifest/permissions/deep link, Gradle signing rules, committed-icon coverage, CI workflow, and the native bridge (back button, deep links, offline banner, external links, splash/status bar) in a real DOM with mocked plugins.
+- `tests/edge.test.mjs` — 16 tests: the `public-school` validation/whitelisting protocol (honeypot, course ownership, legacy `preferred_contact_time` alias, language whitelist, LIKE-pattern escaping, schema-drift fallback) and the deployment contract for both Edge Functions.
 - `docs/FUNCTIONAL_AUDIT.md` — page-by-page results with PASS / FAIL / BLOCKED / NOT TESTED statuses and the defects repaired.
 - `docs/play-store/` — Play listing (AR/FR), Data Safety, content rating, reviewer access, screenshots guide.
 
