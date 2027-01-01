@@ -581,6 +581,33 @@ test('dashboard edits an existing course through the course form and shows the c
   assert.match(document.getElementById('courseList').textContent, /IELTS Intensif/, 'edited name rendered');
 });
 
+test('read-only dashboard members see no mutating controls and cannot submit course or lead forms', async () => {
+  const page = await loadPage('dashboard.html', { loggedIn: true, memberRole: 'member' });
+  const { document, submit, mock } = page;
+  assert.equal(document.getElementById('saveInstitutionBtn').disabled, true, 'institution save disabled');
+  assert.equal(document.getElementById('addCourseBtn').disabled, true, 'course submit disabled');
+  assert.equal(document.getElementById('addLeadBtn').disabled, true, 'lead submit disabled');
+  assert.equal(document.querySelector('[data-edit-course]'), null, 'no course edit buttons for read-only members');
+  assert.equal(document.querySelector('[data-delete-course]'), null, 'no course delete buttons for read-only members');
+  assert.equal(document.querySelector('[data-delete-lead]'), null, 'no lead delete buttons for read-only members');
+  const status = document.querySelector('[data-status]');
+  assert.ok(status, 'lead status still visible');
+  assert.equal(status.disabled, true, 'lead status is not editable for read-only members');
+  assert.match(document.getElementById('instSettingsMsg').textContent, /للعرض فقط|lecture seule/i, 'read-only reason explained');
+
+  // Even a forged submit (Enter key / script) must not reach the database.
+  const before = mock.calls.db.length;
+  document.getElementById('courseName').value = 'Sneaky Course';
+  await submit('#courseForm');
+  assert.ok(!mock.calls.db.slice(before).some((c) => c.table === 'courses' && c.op === 'insert'), 'no course insert from a read-only member');
+  assert.match(document.getElementById('courseMsg').textContent, /للعرض فقط|lecture seule/i, 'course refusal explained');
+  document.getElementById('leadName').value = 'Sneaky';
+  document.getElementById('leadPhone').value = '0612345678';
+  document.getElementById('leadConsent').checked = true;
+  await submit('#leadForm');
+  assert.ok(!mock.calls.db.slice(before).some((c) => c.table === 'leads' && c.op === 'insert'), 'no lead insert from a read-only member');
+});
+
 test('student portal accepts a pasted public link that carries ?id= instead of ?slug=', async () => {
   const guest = await loadPage('student.html');
   const uuid = '5c1f3a2e-8a1b-4c5d-9e0f-1234567890ab';

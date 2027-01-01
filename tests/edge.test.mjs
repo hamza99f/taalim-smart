@@ -177,6 +177,15 @@ test('public-school function trusts no caller input and uses the service role fr
   assert.doesNotMatch(src, /eyJ[A-Za-z0-9_-]{20,}\./, 'no hard-coded JWT');
 });
 
+test('edge functions fail closed with a JSON 500 when platform secrets are missing', () => {
+  const pub = read('supabase/functions/public-school/index.ts');
+  assert.match(pub, /if \(!supabaseUrl \|\| !serviceKey\) return json\(\{ error: "server_error" \}, 500\)/, 'public-school guards missing env instead of crashing');
+  assert.match(pub, /\.order\("created_at", \{ ascending: true \}\)/, 'public courses are returned in a stable chronological order');
+  const del = read('supabase/functions/delete-account/index.ts');
+  assert.match(del, /SUPABASE_PUBLISHABLE_KEY/, 'delete-account accepts the newer publishable-key env name');
+  assert.match(del, /if \(!url \|\| !anonKey \|\| !serviceKey\) return json\(\{ error: "server_misconfigured" \}, 500\)/, 'delete-account fails closed without env');
+});
+
 test('delete-account deletes only the caller and refuses institution owners', () => {
   const src = read('supabase/functions/delete-account/index.ts');
   assert.match(src, /auth\.getUser\(\)/);

@@ -76,7 +76,8 @@ async function loadOrgAndCourses(admin: any, key: string) {
   const { data: courses, error: coursesError } = await admin
     .from("courses")
     .select("*")
-    .eq("organization_id", org.id);
+    .eq("organization_id", org.id)
+    .order("created_at", { ascending: true });
   if (coursesError) throw coursesError;
 
   const visible = (courses || []).filter((course: Record<string, unknown>) => course && course.is_active !== false);
@@ -96,11 +97,10 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
 
   const url = new URL(req.url);
-  const admin = createClient(
-    Deno.env.get("SUPABASE_URL")!,
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-    { auth: { persistSession: false } },
-  );
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!supabaseUrl || !serviceKey) return json({ error: "server_error" }, 500);
+  const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
 
   if (req.method === "GET") {
     const key = clean(url.searchParams.get("slug") || url.searchParams.get("id"), 120);
