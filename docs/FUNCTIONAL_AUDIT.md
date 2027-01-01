@@ -58,7 +58,7 @@ Static checks: `python3 scripts/validate.py`.
 
 ```bash
 python3 scripts/validate.py        # 24 HTML / 16 JS files + Edge Function logic, links, anchors, secrets
-npm test                           # 90 tests: app (24) + audit (34) + android (16) + edge (16)
+npm test                           # 92 tests: app (24) + audit (35) + android (16) + edge (17)
 python3 -m http.server 8080 --directory site   # local smoke test of every route
 ```
 
@@ -98,3 +98,23 @@ Automated suites now total **90 tests** (app 24 · audit 34 · android 16 · edg
 Still **BLOCKED** (owner-only, unchanged): applying the migration and deploying the Edge Functions in
 the live Supabase project, SMTP/email delivery, live RLS verification with two real accounts, and real
 browser/device rendering. The code paths for all of them are covered by the mocked suites above.
+
+## Phase 8 — final hardening (2027-01-01)
+
+| # | Defect found | Repair |
+| --- | --- | --- |
+| 1 | Dashboard members with a read-only role (e.g. `member`) could still see and use course/lead edit, delete and status controls; only the institution save button was disabled | `canManage()` mirrors the server rule (`owner`/`admin`, as in `taalim_is_org_admin`): mutating buttons are not rendered, forms and handlers refuse read-only submits with the bilingual `dash.readOnly` message; RLS stays authoritative (covered by a dedicated audit test) |
+| 2 | Both Edge Functions crashed with a platform HTML 500 if `SUPABASE_URL`/service key env vars were absent | Fail-closed JSON 500 guards (`server_error` / `server_misconfigured`) before any client creation (unit-asserted) |
+| 3 | `delete-account` required the legacy `SUPABASE_ANON_KEY` env name; newer projects inject `SUPABASE_PUBLISHABLE_KEY` | Accept either env name |
+| 4 | Public course list had no `ORDER BY`, so display order was whatever Postgres returned | Chronological `created_at` ascending order in `public-school` GET |
+| 5 | Legacy nested redirect stubs under `site/site/` had no favicon | Favicon linked; `validate.py` confirms the target exists |
+
+Verification this phase: `python3 scripts/validate.py` PASS · `npm test` **92/92** (app 24 · audit 35 ·
+android 16 · edge 17) · `npx cap sync android` PASS (packaged web assets contain the current pages;
+no JDK/Android SDK exists in this sandbox, so the Gradle build itself remains CI-evidenced) ·
+merge of Phase 7 into `main` rebuilt and re-released successfully (Pages deploy, Android build and
+Validate all green on `main`; release `android-v1.0.0-15` carries debug APK, unsigned release APK,
+AAB and `SHA256SUMS`). The live site and the Supabase host are unreachable from this sandbox
+(`SSL_ERROR_SYSCALL`, HTTP 000), so live-database verification remains **BLOCKED** for the owner:
+apply the migration (§6 included), deploy both Edge Functions, configure SMTP + redirect URLs, then
+run the two-account RLS check in `supabase/tests/rls_isolation.sql`.

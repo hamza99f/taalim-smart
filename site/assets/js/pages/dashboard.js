@@ -26,6 +26,12 @@ document.addEventListener('DOMContentLoaded', function () {
     return found ? found.name : '—';
   }
 
+  /* Mirrors the server rule (migration: taalim_is_org_admin) so read-only members
+     never even see mutating controls; RLS remains the authoritative enforcement. */
+  function canManage() {
+    return ['owner', 'admin'].indexOf(String(state.role || '').toLowerCase()) !== -1;
+  }
+
   function renderCourses() {
     var box = T.$('courseList');
     if (!box) return;
@@ -37,9 +43,10 @@ document.addEventListener('DOMContentLoaded', function () {
       return '<div class="course-item"><div><strong>' + T.esc(c.name) + '</strong>' +
         (c.description ? '<div class="muted small">' + T.esc(c.description) + '</div>' : '') +
         '<div class="muted small">' + (c.price != null ? T.esc(c.price) + ' ' + T.esc(c.currency || 'MAD') : '—') + '</div></div>' +
+        (canManage() ?
         '<div class="btn-row">' +
         '<button type="button" class="btn btn-secondary btn-sm" data-edit-course="' + T.esc(c.id) + '">' + T.esc(T.t('common.edit')) + '</button>' +
-        '<button type="button" class="btn btn-danger btn-sm" data-delete-course="' + T.esc(c.id) + '">' + T.esc(T.t('dash.delete')) + '</button></div></div>';
+        '<button type="button" class="btn btn-danger btn-sm" data-delete-course="' + T.esc(c.id) + '">' + T.esc(T.t('dash.delete')) + '</button></div>' : '') + '</div>';
     }).join('') + '</div>';
   }
 
@@ -104,9 +111,9 @@ document.addEventListener('DOMContentLoaded', function () {
         '<td>' + T.esc(x.email || '—') + '</td>' +
         '<td>' + T.esc(courseName(x.course_id)) + '</td>' +
         '<td>' + T.esc(x.current_level || '—') + '</td>' +
-        '<td><select data-status="' + T.esc(x.id) + '" aria-label="' + T.esc(T.t('dash.status')) + '">' + statusOptions(x.status) + '</select></td>' +
+        '<td><select data-status="' + T.esc(x.id) + '" aria-label="' + T.esc(T.t('dash.status')) + '"' + (canManage() ? '' : ' disabled') + '>' + statusOptions(x.status) + '</select></td>' +
         '<td>' + T.esc(T.formatDate(x.created_at)) + '</td>' +
-        '<td><button type="button" class="btn btn-danger btn-sm" data-delete-lead="' + T.esc(x.id) + '">' + T.esc(T.t('dash.delete')) + '</button></td>' +
+        '<td>' + (canManage() ? '<button type="button" class="btn btn-danger btn-sm" data-delete-lead="' + T.esc(x.id) + '">' + T.esc(T.t('dash.delete')) + '</button>' : '') + '</td>' +
         '</tr>';
     }).join('');
   }
@@ -175,8 +182,10 @@ document.addEventListener('DOMContentLoaded', function () {
       T.$('editLogoPreview').src = o.logo_url;
       T.$('editLogoPreview').classList.remove('hidden');
     }
-    if (state.role && state.role !== 'owner' && state.role !== 'admin') {
-      T.$('saveInstitutionBtn').disabled = true;
+    if (!canManage()) {
+      ['saveInstitutionBtn', 'addCourseBtn', 'addLeadBtn'].forEach(function (id) {
+        if (T.$(id)) T.$(id).disabled = true;
+      });
       T.showMsg('instSettingsMsg', T.t('dash.readOnly'), 'warn');
     }
   }
@@ -209,6 +218,7 @@ document.addEventListener('DOMContentLoaded', function () {
   T.$('leadRows').addEventListener('change', async function (e) {
     var el = e.target;
     if (!el || !el.getAttribute('data-status')) return;
+    if (!canManage()) { T.toast(T.t('dash.readOnly'), 'warn'); return; }
     try {
       var db = T.supabase();
       var res = await db.from('leads').update({ status: el.value, updated_at: new Date().toISOString() })
@@ -226,6 +236,7 @@ document.addEventListener('DOMContentLoaded', function () {
   T.$('leadRows').addEventListener('click', async function (e) {
     var btn = e.target.closest('[data-delete-lead]');
     if (!btn) return;
+    if (!canManage()) { T.toast(T.t('dash.readOnly'), 'warn'); return; }
     if (!confirm(T.t('dash.confirmDeleteLead'))) return;
     try {
       var res = await T.supabase().from('leads').delete().eq('id', btn.getAttribute('data-delete-lead')).eq('organization_id', state.orgId);
@@ -235,6 +246,7 @@ document.addEventListener('DOMContentLoaded', function () {
     } catch (err) { T.toast(T.errText(err), 'err'); }
   });
   T.$('courseList').addEventListener('click', async function (e) {
+    if (!canManage()) return;
     var editBtn = e.target.closest('[data-edit-course]');
     if (editBtn) { startEditCourse(editBtn.getAttribute('data-edit-course')); return; }
     var btn = e.target.closest('[data-delete-course]');
@@ -252,6 +264,7 @@ document.addEventListener('DOMContentLoaded', function () {
   T.$('courseForm').addEventListener('submit', async function (e) {
     e.preventDefault();
     T.clearMsg('courseMsg');
+    if (!canManage()) return T.showMsg('courseMsg', T.t('dash.readOnly'), 'warn');
     var name = T.$('courseName').value.trim();
     var price = T.$('coursePrice').value;
     var description = T.$('courseDesc').value.trim();
@@ -298,6 +311,7 @@ document.addEventListener('DOMContentLoaded', function () {
   T.$('leadForm').addEventListener('submit', async function (e) {
     e.preventDefault();
     T.clearMsg('leadMsg');
+    if (!canManage()) return T.showMsg('leadMsg', T.t('dash.readOnly'), 'warn');
     var name = T.$('leadName').value.trim();
     var phone = T.$('leadPhone').value.trim();
     if (!name) return T.showMsg('leadMsg', T.t('dash.leadName'), 'err');
@@ -361,7 +375,7 @@ document.addEventListener('DOMContentLoaded', function () {
   T.$('editInstitutionForm').addEventListener('submit', async function (e) {
     e.preventDefault();
     T.clearMsg('instSettingsMsg');
-    if (state.role && state.role !== 'owner' && state.role !== 'admin') return;
+    if (!canManage()) return T.showMsg('instSettingsMsg', T.t('dash.readOnly'), 'warn');
     var name = T.$('editName').value.trim();
     var email = T.$('editEmail').value.trim();
     var phone = T.$('editPhone').value.trim();
