@@ -57,8 +57,8 @@ Static checks: `python3 scripts/validate.py`.
 ## Evidence commands
 
 ```bash
-python3 scripts/validate.py        # 24 HTML / 15 JS files, links, anchors, secrets
-npm test                           # 48 tests: app.test.mjs + audit.test.mjs
+python3 scripts/validate.py        # 24 HTML / 16 JS files + Edge Function logic, links, anchors, secrets
+npm test                           # 90 tests: app (24) + audit (34) + android (16) + edge (16)
 python3 -m http.server 8080 --directory site   # local smoke test of every route
 ```
 
@@ -74,3 +74,27 @@ python3 -m http.server 8080 --directory site   # local smoke test of every route
 See [ANDROID_EVIDENCE.md](ANDROID_EVIDENCE.md) for the Android packaging matrix, packaged-app facts,
 defects repaired and the list of owner actions that remain (signing, Play Console upload, live
 device/Supabase verification).
+
+## Phase 7 — public-lead contract completion (2027-01-01)
+
+Found by tracing every field from the public form → Edge Function → `leads` table → dashboard.
+Automated suites now total **90 tests** (app 24 · audit 34 · android 16 · edge 16), all passing.
+
+| # | Defect found | Repair |
+| --- | --- | --- |
+| 1 | Public form submitted `preferred_contact_time` but the Edge Function only reads `preferred_time` — the preferred contact time was silently dropped | Form now sends the canonical `preferred_time`; the server also accepts the legacy name as an alias (`validate.mjs` + tests) |
+| 2 | `preferred_language` was collected by the form but ignored by the server and never stored | Server validates it against the `ar|fr|en` whitelist and stores it; the migration adds the column with a check constraint |
+| 3 | The server accepted optional `email`/`message`, but the form had no fields for them and the dashboard never showed them | Optional e-mail + message fields added to the public form (with client validation); the dashboard leads table shows e-mail, message, preferred time/language; CSV export includes them and exports the filtered view |
+| 4 | The documented migration never created `leads.email/message/preferred_time/preferred_language/consent_at`, so even after applying it those values were dropped forever by the schema-drift retry | Migration §6 adds the columns idempotently; owner must re-run the migration (safe, additive) |
+| 5 | Slug lookup used unescaped `ilike`, where `_` in a slug is a single-character wildcard and could match a different institution | `escapeLikePattern()` escapes `\`, `%`, `_` before the query (unit-tested) |
+| 6 | The institution logo uploaded in the dashboard was returned by the Edge Function but never rendered on the public page | Public hero renders `logo_url` (https-validated) and shows address/e-mail alongside city/phone |
+| 7 | Services page promised course editing (“عدّلها أو احذفها”); only create/delete existed | Dashboard courses gain an edit action (pre-filled form, update scoped by organisation, description fallback, cancel); the `setBusy` label-restore bug it exposed is fixed |
+| 8 | `dash.conversion` existed in both languages but no metric was rendered | Overview shows the enrolment conversion rate (enrolled ÷ total, `—` when there are no leads) |
+| 9 | Student portal extracted the page filename (`Taalim_Smart_AI_Public`) as a fake slug from pasted links without `?slug=` | `?id=` links are honoured; bare `.html` page URLs are rejected with the invalid-slug message |
+| 10 | Read-only members saw the generic “failed to load” message in institution settings | Dedicated `dash.readOnly` AR/FR message |
+| 11 | Contact form had no bot protection while the public lead form did | Same honeypot field added to `contact.html` (silently ignored server-side by omission) |
+| 12 | No favicon, no Open Graph tags, no `robots.txt`/`sitemap.xml`; the public page had no meta description | `site/assets/favicon.svg` + `icon-512.png` linked from every page, OG tags, `robots.txt` (auth/dashboard pages disallowed) and `sitemap.xml` for the public pages |
+
+Still **BLOCKED** (owner-only, unchanged): applying the migration and deploying the Edge Functions in
+the live Supabase project, SMTP/email delivery, live RLS verification with two real accounts, and real
+browser/device rendering. The code paths for all of them are covered by the mocked suites above.

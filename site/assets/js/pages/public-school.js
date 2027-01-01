@@ -13,8 +13,19 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!orgCache) return;
     var o = orgCache.organization || {};
     T.$('orgName').textContent = o.name || T.t('public.errorTitle');
-    T.$('orgDesc').textContent = [o.city, o.phone, o.description].filter(Boolean).join(' · ') ||
+    T.$('orgDesc').textContent = [o.city, o.address, o.phone, o.email, o.description].filter(Boolean).join(' · ') ||
       (T.lang === 'fr' ? 'Inscrivez-vous ou envoyez une demande de renseignement.' : 'سجل اهتمامك وسنتواصل معك قريباً.');
+    var logo = T.$('orgLogo');
+    if (logo) {
+      if (o.logo_url && /^https?:\/\//i.test(String(o.logo_url))) {
+        logo.src = String(o.logo_url);
+        logo.alt = o.name || '';
+        logo.classList.remove('hidden');
+      } else {
+        logo.removeAttribute('src');
+        logo.classList.add('hidden');
+      }
+    }
   }
 
   function renderCourses() {
@@ -122,6 +133,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var phone = String(payload.phone || '').trim();
     if (name.length < 2) return T.showMsg('formMsg', T.t('public.fullName'), 'err');
     if (!T.isPhone(phone)) return T.showMsg('formMsg', T.t('public.phone'), 'err');
+    if (payload.email && !T.isEmail(payload.email)) return T.showMsg('formMsg', T.t('auth.emailInvalid'), 'err');
     if (f.querySelector('[name=consent]').checked !== true) return T.showMsg('formMsg', T.t('public.consent'), 'err');
 
     payload.slug = slug;
@@ -139,6 +151,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (!r.ok) throw new Error(friendlyError(r.status, d.error));
       T.showMsg('formMsg', '✓ ' + (d.message && /^[a-z_]+$/.test(d.message) ? T.t('dash.leadSaved') : (d.message || T.t('dash.leadSaved'))), 'ok');
       f.reset();
+      if (preselectedCourse && T.$('courseSelect')) T.$('courseSelect').value = preselectedCourse;
     } catch (err) {
       T.showMsg('formMsg', T.errText(err), 'err');
     } finally { T.setBusy(btn, false); }

@@ -5,6 +5,12 @@
 <meta name="theme-color" content="#14213d">
 <meta name="description" content="Taalim Smart — منصة ذكية لتدبير المؤسسات التعليمية ومراكز اللغات والتكوين وإدارة طلبات التسجيل.">
 <title>اتصل بنا | Taalim Smart</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="apple-touch-icon" href="assets/icon-512.png">
+<meta property="og:title" content="Taalim Smart">
+<meta property="og:description" content="Taalim Smart — منصة ذكية لتدبير المؤسسات التعليمية ومراكز اللغات والتكوين وإدارة طلبات التسجيل.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://hamza99f.github.io/taalim-smart/assets/icon-512.png">
 <link rel="stylesheet" href="assets/css/app.css">
 
 </head>
@@ -55,6 +61,7 @@
    <label for="cEmail" data-i18n="auth.email"></label><input id="cEmail" type="email" required autocomplete="email">
    <label for="cSubject" data-i18n="contact.subject"></label><input id="cSubject" required maxlength="140">
    <label for="cMessage" data-i18n="contact.message"></label><textarea id="cMessage" required minlength="10" maxlength="2000"></textarea>
+   <label class="hp" style="position:absolute;inset-inline-start:-9999px;opacity:0" for="c_website">اترك هذا الحقل فارغاً<input id="c_website" name="website" tabindex="-1" autocomplete="off"></label>
    <div id="contactMsg" class="msg hidden" role="alert"></div>
    <button class="btn btn-primary" id="contactBtn" type="submit" data-i18n="contact.send"></button>
   </form>

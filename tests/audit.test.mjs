@@ -75,7 +75,14 @@ function makeMock(opts = {}) {
           (rows[table] = rows[table] || []).push(rec);
           return Promise.resolve({ data: [rec], error: null }).then(resolve, reject);
         }
-        if (q._op === 'update' || q._op === 'delete') return Promise.resolve({ data, error: null }).then(resolve, reject);
+        if (q._op === 'update') {
+          data.forEach((row) => Object.assign(row, q._payload));
+          return Promise.resolve({ data, error: null }).then(resolve, reject);
+        }
+        if (q._op === 'delete') {
+          rows[table] = (rows[table] || []).filter((row) => !filters.every(([k, v]) => row[k] === v));
+          return Promise.resolve({ data, error: null }).then(resolve, reject);
+        }
         return Promise.resolve({ data: q._one ? data[0] || null : data, error: null }).then(resolve, reject);
       }
     };
@@ -159,7 +166,7 @@ async function loadPage(file, opts = {}) {
           if (fetchOpts && fetchOpts.method === 'POST') return { ok: true, status: 200, json: async () => ({ message: 'طلب مستلم' }) };
           return {
             ok: true, status: 200, json: async () => ({
-              organization: { name: 'British Language Academy', city: 'Settat', phone: '0611111111' },
+              organization: { name: 'British Language Academy', city: 'Settat', address: 'Rue des Fleurs, Settat', phone: '0611111111', email: 'contact@bla.ma', logo_url: 'https://joixktocuvosaophirnw.supabase.co/storage/v1/object/public/institution-logos/o1/logo.png' },
               courses: [{ id: 'c1', name: 'IELTS', price: 2000, currency: 'MAD' }, { id: 'c2', name: 'TOEFL', price: 1800, currency: 'MAD' }]
             })
           };
@@ -523,6 +530,66 @@ test('public institution page lists courses, honours ?course=, applies a course 
   assert.equal(JSON.parse(post[1].body).slug, 'academie-test');
   assert.equal(JSON.parse(post[1].body).course_id, 'c1');
   assert.equal(document.getElementById('formMsg').classList.contains('ok'), true, 'success message');
+});
+
+test('public page renders the organisation logo and submits email, message and contact preferences intact', async () => {
+  const page = await loadPage('Taalim_Smart_AI_Public.html?slug=academie-test');
+  const { document, submit, mock } = page;
+  const logo = document.getElementById('orgLogo');
+  assert.ok(logo, 'logo element exists');
+  assert.equal(logo.classList.contains('hidden'), false, 'organisation logo is shown when provided');
+  assert.match(logo.getAttribute('src') || '', /institution-logos\/o1\/logo\.png/, 'logo points at the public bucket asset');
+  assert.match(document.getElementById('orgDesc').textContent, /contact@bla\.ma/, 'public contact e-mail is displayed');
+  document.getElementById('f_full_name').value = 'Youssef';
+  document.getElementById('f_phone').value = '0612345678';
+  document.getElementById('f_email').value = 'youssef@example.com';
+  document.getElementById('f_message').value = 'Je veux le niveau B1';
+  document.getElementById('f_time').value = 'evening';
+  document.getElementById('f_lang').value = 'fr';
+  document.querySelector('[name=consent]').checked = true;
+  await submit('#leadForm');
+  const post = mock.calls.fetch.find((c) => c[1] && c[1].method === 'POST');
+  assert.ok(post, 'lead POST sent');
+  const body = JSON.parse(post[1].body);
+  assert.equal(body.email, 'youssef@example.com', 'e-mail reaches the Edge Function payload');
+  assert.equal(body.message, 'Je veux le niveau B1', 'message reaches the payload');
+  assert.equal(body.preferred_time, 'evening', 'preferred time uses the canonical field name the server stores');
+  assert.equal(body.preferred_contact_time, undefined, 'legacy field name is no longer emitted');
+  assert.equal(body.preferred_language, 'fr', 'preferred language reaches the payload instead of being dropped');
+});
+
+test('dashboard edits an existing course through the course form and shows the conversion rate', async () => {
+  const page = await loadPage('dashboard.html', { loggedIn: true });
+  const { document, click, submit, mock } = page;
+  assert.equal(document.getElementById('conversionRate').textContent, '0%', 'one new lead and none enrolled converts at 0%');
+  click('#tabCourses');
+  const editBtn = document.querySelector('[data-edit-course="c1"]');
+  assert.ok(editBtn, 'each course offers an edit action');
+  click(editBtn);
+  assert.equal(document.getElementById('courseName').value, 'IELTS', 'edit pre-fills the course name');
+  assert.equal(document.getElementById('addCourseBtn').textContent.trim(), 'تعديل الدورة', 'submit switches to edit mode');
+  document.getElementById('courseName').value = 'IELTS Intensif';
+  document.getElementById('coursePrice').value = '1100';
+  await submit('#courseForm');
+  const upd = mock.calls.db.find((c) => c.table === 'courses' && c.op === 'update');
+  assert.ok(upd, 'course update sent instead of an insert');
+  assert.equal(upd.payload.name, 'IELTS Intensif');
+  assert.ok(upd.filters.some(([k, v]) => k === 'id' && v === 'c1'), 'update targets the edited course');
+  assert.ok(upd.filters.some(([k, v]) => k === 'organization_id'), 'update stays scoped to the organisation');
+  assert.match(document.getElementById('courseMsg').textContent, /تحديث/, 'update confirmation shown');
+  assert.equal(document.getElementById('addCourseBtn').textContent.trim(), 'إضافة الدورة', 'form returns to create mode after saving');
+  assert.match(document.getElementById('courseList').textContent, /IELTS Intensif/, 'edited name rendered');
+});
+
+test('student portal accepts a pasted public link that carries ?id= instead of ?slug=', async () => {
+  const guest = await loadPage('student.html');
+  const uuid = '5c1f3a2e-8a1b-4c5d-9e0f-1234567890ab';
+  guest.document.getElementById('slugInput').value = `https://hamza99f.github.io/taalim-smart/Taalim_Smart_AI_Public.html?id=${uuid}`;
+  await guest.submit('#lookupForm');
+  const get = guest.mock.calls.fetch.find((c) => String(c[0]).includes('public-school'));
+  assert.ok(get, 'lookup request sent');
+  assert.match(String(get[0]), new RegExp(`slug=${uuid}`), 'institution id extracted from the pasted link');
+  assert.ok(guest.document.querySelector(`#savedLinks a[href*="slug=${uuid}"]`), 'institution saved under its id');
 });
 
 test('public institution page without a slug explains the problem instead of failing silently', async () => {

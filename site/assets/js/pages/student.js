@@ -108,11 +108,14 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!value) return '';
     try {
       var url = new URL(value, T.config.baseUrl);
-      var param = url.searchParams.get('slug');
+      var param = url.searchParams.get('slug') || url.searchParams.get('id');
       if (param) return param.trim();
       var parts = url.pathname.split('/').filter(Boolean);
       var last = parts[parts.length - 1] || '';
-      return last.replace(/\.html$/i, '').trim();
+      // A pasted page URL without ?slug=/?id= (e.g. ".../Taalim_Smart_AI_Public.html")
+      // must not be mistaken for an institution slug.
+      if (/\.html$/i.test(last)) return '';
+      return last.trim();
     } catch (e) { return ''; }
   }
 

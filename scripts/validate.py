@@ -135,6 +135,12 @@ def main():
     if not any("student.html" in h for h in home_links):
         raise SystemExit("Home page is missing the student portal link")
 
+    # The public-school Edge Function shares pure logic in validate.mjs — syntax-check it too.
+    edge_logic = ROOT / "supabase" / "functions" / "public-school" / "validate.mjs"
+    if edge_logic.exists():
+        check_js_source(edge_logic.read_text(encoding="utf-8"), str(edge_logic.relative_to(ROOT)))
+        print(f"OK: {edge_logic.relative_to(ROOT)}")
+
     print(f"Static smoke checks passed ({len(HTML_FILES)} HTML, {len(JS_FILES)} JS files).")
 
 

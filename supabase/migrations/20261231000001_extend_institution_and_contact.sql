@@ -6,6 +6,7 @@
 --   3. Add a secure contact_messages table for contact.html.
 --   4. Add a public-read / owner-write storage bucket for institution logos.
 --   5. Add uniquely named RLS policies for the new objects and owner-only organization updates.
+--   6. Add the public-lead columns (email, message, preferred_time, preferred_language, consent_at).
 --
 -- IMPORTANT: This file has NOT been applied to the live Supabase project by the coding agent.
 -- The repository owner must review and apply it via the Supabase SQL Editor or `supabase db push`.
@@ -163,5 +164,36 @@ create policy taalim_logo_owner_update on storage.objects
     and (storage.foldername(name))[1] ~ '^[0-9a-fA-F-]{36}$'
     and public.taalim_is_org_admin(((storage.foldername(name))[1])::uuid)
   );
+
+-- 6. Public-lead columns collected by the public-school Edge Function ---------------------
+-- Without these, email/message/preferred time & language submitted on the public page are
+-- silently dropped by the schema-drift retry in the Edge Function. Added only when missing.
+do $$
+begin
+  if exists (select 1 from information_schema.tables
+             where table_schema = 'public' and table_name = 'leads') then
+    if not exists (select 1 from information_schema.columns
+                   where table_schema = 'public' and table_name = 'leads' and column_name = 'email') then
+      alter table public.leads add column email text;
+    end if;
+    if not exists (select 1 from information_schema.columns
+                   where table_schema = 'public' and table_name = 'leads' and column_name = 'message') then
+      alter table public.leads add column message text;
+    end if;
+    if not exists (select 1 from information_schema.columns
+                   where table_schema = 'public' and table_name = 'leads' and column_name = 'preferred_time') then
+      alter table public.leads add column preferred_time text;
+    end if;
+    if not exists (select 1 from information_schema.columns
+                   where table_schema = 'public' and table_name = 'leads' and column_name = 'preferred_language') then
+      alter table public.leads add column preferred_language text
+        check (preferred_language is null or preferred_language in ('ar', 'fr', 'en'));
+    end if;
+    if not exists (select 1 from information_schema.columns
+                   where table_schema = 'public' and table_name = 'leads' and column_name = 'consent_at') then
+      alter table public.leads add column consent_at timestamptz;
+    end if;
+  end if;
+end $$;
 
 commit;
