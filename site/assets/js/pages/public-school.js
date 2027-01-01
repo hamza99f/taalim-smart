@@ -4,7 +4,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var form = T.$('leadForm');
   if (!form) return;
   var params = new URLSearchParams(location.search);
-  var slug = params.get('slug') || '';
+  var slug = params.get('slug') || params.get('id') || '';
   var preselectedCourse = params.get('course') || '';
   var courses = [];
   var orgCache = null;
@@ -56,6 +56,29 @@ document.addEventListener('DOMContentLoaded', function () {
     T.$('courseSelect').value = current;
   }
 
+  /* Honest, localised errors: a missing deployment must not look like a broken institution. */
+  var ERROR_KEYS = {
+    invalid_name: 'public.fullName',
+    invalid_phone: 'public.phone',
+    invalid_email: 'auth.emailInvalid',
+    consent_required: 'public.consent',
+    missing_slug: 'public.missingSlug',
+    invalid_slug: 'public.missingSlug',
+    not_found: 'public.errorTitle',
+    save_failed: 'public.serverError',
+    server_error: 'public.serverError'
+  };
+
+  function friendlyError(status, serverMessage) {
+    if (ERROR_KEYS[serverMessage]) return T.t(ERROR_KEYS[serverMessage]);
+    if (status === 404) return T.t('public.notAvailable');
+    if (status === 429) return T.t('auth.rateLimit');
+    if (status >= 500) return T.t('public.serverError');
+    return serverMessage || T.t('public.errorTitle');
+  }
+
+  window.__taalimFriendlyError = friendlyError;
+
   async function init() {
     var api = T.config.SUPABASE_URL + '/functions/v1/' + T.config.PUBLIC_FUNCTION;
     T.$('orgName').textContent = T.t('common.loading');
@@ -63,7 +86,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (!slug) throw new Error(T.t('public.missingSlug'));
       var r = await fetch(api + '?slug=' + encodeURIComponent(slug));
       var d = await r.json().catch(function () { return {}; });
-      if (!r.ok) throw new Error(d.error || T.t('public.errorTitle'));
+      if (!r.ok) throw new Error(friendlyError(r.status, d.error));
       orgCache = d;
       courses = d.courses || [];
       if (orgCache.organization && orgCache.organization.name) {
@@ -77,7 +100,13 @@ document.addEventListener('DOMContentLoaded', function () {
     } catch (err) {
       T.$('orgName').textContent = T.t('public.errorTitle');
       T.$('orgDesc').textContent = T.errText(err);
-      T.$('courses').innerHTML = '<p class="muted">' + T.esc(T.errText(err)) + '</p>';
+      var reason = T.errText(err);
+      T.$('courses').innerHTML = '<p class="muted">' + T.esc(reason) + '</p>';
+      var fallbackLink = document.createElement('a');
+      fallbackLink.className = 'btn btn-light btn-sm';
+      fallbackLink.href = T.config.page('contact.html');
+      fallbackLink.textContent = T.t('nav.contact');
+      T.$('courses').appendChild(fallbackLink);
       form.classList.add('hidden');
     }
   }
@@ -107,8 +136,8 @@ document.addEventListener('DOMContentLoaded', function () {
         body: JSON.stringify(payload)
       });
       var d = await r.json().catch(function () { return {}; });
-      if (!r.ok) throw new Error(d.error || T.t('public.errorTitle'));
-      T.showMsg('formMsg', '✓ ' + (d.message || T.t('dash.leadSaved')), 'ok');
+      if (!r.ok) throw new Error(friendlyError(r.status, d.error));
+      T.showMsg('formMsg', '✓ ' + (d.message && /^[a-z_]+$/.test(d.message) ? T.t('dash.leadSaved') : (d.message || T.t('dash.leadSaved'))), 'ok');
       f.reset();
     } catch (err) {
       T.showMsg('formMsg', T.errText(err), 'err');

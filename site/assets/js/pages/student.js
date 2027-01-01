@@ -51,7 +51,11 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!todo.length) return;
     Promise.all(todo.map(function (slug) {
       return fetch(T.config.SUPABASE_URL + '/functions/v1/' + T.config.PUBLIC_FUNCTION + '?slug=' + encodeURIComponent(slug))
-        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (r) {
+          if (r.ok) return r.json();
+          if (r.status === 404 && T.$('studentMsg')) T.showMsg('studentMsg', T.t('public.notAvailable'), 'warn');
+          return null;
+        })
         .then(function (d) {
           var o = d && d.organization;
           if (o && o.name) {
