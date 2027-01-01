@@ -1,0 +1,173 @@
+/**
+ * Edge Function contract suite.
+ *
+ * The Deno functions cannot be executed here (no Deno runtime, no Supabase project), so the pure
+ * validation/whitelisting logic they share lives in `supabase/functions/public-school/validate.mjs`
+ * and is unit-tested for real below. The remaining assertions guard the deployment contract that
+ * would silently break the public page (JWT mode, service-role usage, CORS, secret hygiene).
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import {
+  clean,
+  isValidKey,
+  isUnknownColumnError,
+  parseLead,
+  publicCourse,
+  publicOrg,
+  withoutOptionalColumns,
+} from '../supabase/functions/public-school/validate.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = (...parts) => fs.readFileSync(path.join(ROOT, ...parts), 'utf8');
+
+const validLead = {
+  slug: 'british-language-academy',
+  full_name: '  Youssef   El Amrani ',
+  phone: '0612345678',
+  email: 'youssef@example.com',
+  consent: true,
+};
+
+test('public lead validation accepts a normal submission and normalises the text', () => {
+  const parsed = parseLead(validLead, ['c1', 'c2']);
+  assert.equal(parsed.ok, true);
+  assert.equal(parsed.key, 'british-language-academy');
+  assert.equal(parsed.lead.full_name, 'Youssef El Amrani');
+  assert.equal(parsed.lead.status, 'new');
+  assert.equal(parsed.lead.source, 'public');
+  assert.equal(parsed.lead.consent, true);
+  assert.match(parsed.lead.consent_at, /^\d{4}-\d{2}-\d{2}T/);
+});
+
+test('public lead validation rejects missing/invalid fields with stable error codes', () => {
+  assert.equal(parseLead({ ...validLead, slug: '' }).error, 'missing_slug');
+  assert.equal(parseLead({ ...validLead, full_name: 'A' }).error, 'invalid_name');
+  assert.equal(parseLead({ ...validLead, phone: '123' }).error, 'invalid_phone');
+  assert.equal(parseLead({ ...validLead, phone: '<script>' }).error, 'invalid_phone');
+  assert.equal(parseLead({ ...validLead, email: 'not-an-email' }).error, 'invalid_email');
+  assert.equal(parseLead({ ...validLead, consent: false }).error, 'consent_required');
+  assert.equal(parseLead({ ...validLead, consent: 'on' }).ok, true);
+});
+
+test('honeypot submissions are ignored and never produce a lead', () => {
+  const parsed = parseLead({ ...validLead, website: 'http://spam.example' });
+  assert.deepEqual(parsed, { ignore: true });
+});
+
+test('a course that does not belong to the institution is dropped from the lead', () => {
+  const foreign = parseLead({ ...validLead, course_id: 'some-other-org-course' }, ['c1']);
+  assert.equal(foreign.lead.course_id, null);
+  const own = parseLead({ ...validLead, course_id: 'c1' }, ['c1']);
+  assert.equal(own.lead.course_id, 'c1');
+});
+
+test('lead payload never carries privileged fields supplied by the browser', () => {
+  const parsed = parseLead({
+    ...validLead,
+    organization_id: 'attacker-chosen-org',
+    status: 'enrolled',
+    id: 'forged-id',
+    created_at: '2000-01-01',
+    role: 'owner',
+  }, []);
+  assert.equal(parsed.lead.organization_id, undefined);
+  assert.equal(parsed.lead.id, undefined);
+  assert.equal(parsed.lead.created_at, undefined);
+  assert.equal(parsed.lead.status, 'new');
+});
+
+test('public organisation payload is a strict whitelist of public fields', () => {
+  const org = publicOrg({
+    id: 'o1',
+    name: 'British Language Academy',
+    city: 'Settat',
+    slug: 'bla',
+    description: 'Centre de langues',
+    owner_id: 'user-secret',
+    service_role_note: 'do not leak',
+    email: 'contact@bla.ma',
+  });
+  assert.deepEqual(Object.keys(org).sort(), ['city', 'description', 'email', 'id', 'name', 'slug']);
+  assert.equal(org.owner_id, undefined);
+  assert.equal(org.service_role_note, undefined);
+});
+
+test('public course payload exposes price/currency/description only', () => {
+  const course = publicCourse({ id: 'c1', name: 'IELTS', price: 2000, currency: 'MAD', description: 'Prep', organization_id: 'o1', is_active: true });
+  assert.deepEqual(course, { id: 'c1', name: 'IELTS', price: 2000, currency: 'MAD', description: 'Prep' });
+  assert.equal(publicCourse({ id: 'c2', name: 'TOEFL' }).price, undefined);
+});
+
+test('schema-drift fallback retries without the optional columns only', () => {
+  const payload = { organization_id: 'o1', full_name: 'X', phone: '0612345678', email: 'a@b.co', message: 'hi', preferred_time: 'soir', consent_at: 'now', status: 'new', source: 'public', consent: true, current_level: 'B1' };
+  const base = withoutOptionalColumns(payload);
+  assert.equal(base.email, undefined);
+  assert.equal(base.message, undefined);
+  assert.equal(base.preferred_time, undefined);
+  assert.equal(base.consent_at, undefined);
+  assert.equal(base.organization_id, 'o1');
+  assert.equal(base.current_level, 'B1', 'base column is kept so staff keep the level');
+  assert.equal(isUnknownColumnError({ code: '42703' }), true);
+  assert.equal(isUnknownColumnError({ message: 'column leads.email does not exist' }), true);
+  assert.equal(isUnknownColumnError({ code: '23505' }), false);
+});
+
+test('slug/id keys are validated before touching the database', () => {
+  assert.equal(isValidKey('british-language-academy'), true);
+  assert.equal(isValidKey('5c1f3a2e-8a1b-4c5d-9e0f-1234567890ab'), true);
+  assert.equal(isValidKey('<script>'), false);
+  assert.equal(isValidKey("x'; drop table organizations; --"), false);
+  assert.equal(clean('  a   b  ', 10), 'a b');
+});
+
+test('public-school function trusts no caller input and uses the service role from the environment', () => {
+  const src = read('supabase/functions/public-school/index.ts');
+  assert.match(src, /Deno\.serve/);
+  assert.match(src, /Deno\.env\.get\("SUPABASE_SERVICE_ROLE_KEY"\)/);
+  assert.match(src, /Access-Control-Allow-Origin/);
+  assert.match(src, /req\.method === "OPTIONS"/);
+  assert.match(src, /rateLimited\(/);
+  assert.match(src, /parseLead\(/);
+  assert.match(src, /insertLead\(/);
+  assert.doesNotMatch(src, /sb_publishable_/, 'the publishable key must not be embedded');
+  assert.doesNotMatch(src, /service_role"\s*:\s*"[A-Za-z0-9._-]{20,}/, 'no hard-coded service key');
+  assert.doesNotMatch(src, /eyJ[A-Za-z0-9_-]{20,}\./, 'no hard-coded JWT');
+});
+
+test('delete-account deletes only the caller and refuses institution owners', () => {
+  const src = read('supabase/functions/delete-account/index.ts');
+  assert.match(src, /auth\.getUser\(\)/);
+  assert.match(src, /admin\.auth\.admin\.deleteUser\(user\.id\)/);
+  assert.match(src, /account_owns_organization/);
+  assert.match(src, /409/);
+  assert.doesNotMatch(src, /req\.json\(\)[^]*userId/, 'must not accept a caller-supplied user id');
+  assert.doesNotMatch(src, /sb_publishable_/);
+});
+
+test('the deploy script publishes the public endpoint without JWT verification', () => {
+  const script = read('scripts/deploy-edge-functions.sh');
+  assert.match(script, /functions deploy public-school[^]*--no-verify-jwt/);
+  const deleteLine = script.split('\n').find((line) => line.includes('functions deploy delete-account'));
+  assert.ok(deleteLine, 'delete-account is deployed too');
+  assert.doesNotMatch(deleteLine, /--no-verify-jwt/, 'account deletion must keep JWT verification');
+  assert.match(read('docs/EDGE_FUNCTIONS.md'), /public-school/);
+  assert.ok(fs.statSync(path.join(ROOT, 'scripts/deploy-edge-functions.sh')).mode & 0o111, 'script is executable');
+});
+
+test('the RLS check script simulates a member of another institution and anonymous access', () => {
+  const sql = read('supabase/tests/rls_isolation.sql');
+  assert.match(sql, /set local role authenticated/);
+  assert.match(sql, /set local role anon/);
+  assert.match(sql, /request\.jwt\.claims/);
+  assert.match(sql, /institution B is readable by a member of A/);
+  assert.match(sql, /could insert a lead into institution B/);
+  assert.match(sql, /anon/);
+  assert.match(sql, /RLS CHECK PASSED/);
+  assert.match(sql, /rollback;/i, 'the check never modifies data');
+  assert.doesNotMatch(sql, /delete from public\.leads where organization_id = b_org;\s*commit/i);
+});

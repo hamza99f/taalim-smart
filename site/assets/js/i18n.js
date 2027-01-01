@@ -324,6 +324,8 @@ window.TaalimI18n = {
     'public.missingSlug': { ar: 'رابط المؤسسة ناقص. اطلب رابط التسجيل من المؤسسة.', fr: 'Lien de l’établissement incomplet. Demandez le lien à l’établissement.' },
     'public.errorTitle': { ar: 'تعذر فتح صفحة المؤسسة', fr: 'Impossible d’ouvrir la page de l’établissement' },
     'public.coursesTitle': { ar: 'الدورات المتاحة', fr: 'Cours disponibles' },
+    'public.notAvailable': { ar: 'خدمة التسجيل العمومي غير مفعّلة بعد على هذه المنصة. تواصل مع المؤسسة مباشرة أو معنا عبر صفحة الاتصال.', fr: 'Le formulaire public n’est pas encore activé sur cette plateforme. Contactez directement l’établissement ou notre page Contact.' },
+    'public.serverError': { ar: 'تعذّر تحميل بيانات المؤسسة حالياً. أعد المحاولة بعد قليل.', fr: 'Impossible de charger les données de l’établissement pour le moment. Réessayez plus tard.' },
     'public.noCourses': { ar: 'لا توجد دورات منشورة حالياً. يمكنك إرسال طلب استفسار عام.', fr: 'Aucun cours publié pour le moment. Vous pouvez envoyer une demande générale.' },
     'public.formTitle': { ar: 'طلب التسجيل أو الاستفسار', fr: 'Demande d’inscription ou de renseignement' },
     'public.formDesc': { ar: 'املأ المعلومات التالية وسنتواصل معك لتأكيد التفاصيل.', fr: 'Remplissez les informations ci-dessous pour être contacté.' },

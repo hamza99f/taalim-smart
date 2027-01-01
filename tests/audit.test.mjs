@@ -149,6 +149,13 @@ async function loadPage(file, opts = {}) {
       window.fetch = async (url, fetchOpts) => {
         mock.calls.fetch.push([String(url), fetchOpts]);
         if (String(url).includes('public-school')) {
+          if (opts.publicFunctionMissing) {
+            // Deployed? no: Supabase answers 404 (or an HTML body) for an unknown function.
+            return { ok: false, status: 404, json: async () => { throw new Error('not json'); } };
+          }
+          if (opts.publicFunctionBroken) {
+            return { ok: false, status: 500, json: async () => ({ error: 'server_error' }) };
+          }
           if (fetchOpts && fetchOpts.method === 'POST') return { ok: true, status: 200, json: async () => ({ message: 'طلب مستلم' }) };
           return {
             ok: true, status: 200, json: async () => ({
@@ -246,6 +253,30 @@ test('profile exposes the Google Play account-deletion action', async () => {
   const btn = document.getElementById('profileDeleteBtn');
   assert.ok(btn, 'deletion button rendered');
   assert.match(btn.textContent, /حذف/, 'button is labelled in Arabic');
+});
+
+test('every i18n key exists in Arabic and French and every used key is defined', () => {
+  const src = fs.readFileSync(path.join(SITE, 'assets/js/i18n.js'), 'utf8');
+  const keys = [...src.matchAll(/'([a-zA-Z][\w.]*)':\s*\{\s*ar:/g)].map((m) => m[1]);
+  assert.ok(keys.length > 300, `expected a large dictionary, got ${keys.length}`);
+  for (const key of keys) {
+    const at = src.indexOf(`'${key}':`);
+    assert.notEqual(at, -1, `${key} is defined once`);
+    const entry = src.slice(at, at + 500);
+    assert.match(entry, /ar\s*:/, `${key} has Arabic`);
+    assert.match(entry, /fr\s*:/, `${key} has French`);
+  }
+  const used = new Set();
+  for (const file of PAGES) {
+    const html = fs.readFileSync(path.join(SITE, file), 'utf8');
+    for (const m of html.matchAll(/data-i18n(?:-placeholder|-title)?="([^"]+)"/g)) used.add(m[1]);
+  }
+  for (const file of fs.readdirSync(path.join(SITE, 'assets/js/pages'))) {
+    const js = fs.readFileSync(path.join(SITE, 'assets/js/pages', file), 'utf8');
+    for (const m of js.matchAll(/T\.t\('([\w.]+)'/g)) used.add(m[1]);
+  }
+  const undefinedKeys = [...used].filter((key) => !keys.includes(key));
+  assert.deepEqual(undefinedKeys, [], 'every key used by the UI is defined');
 });
 
 test('every page is mobile-ready and structurally valid', () => {
@@ -456,6 +487,24 @@ test('account deletion asks the Edge Function and degrades honestly when it is n
   assert.ok(ok.nav().some((u) => /index\.html$/.test(u)), 'redirect after deletion');
 });
 
+test('public page explains an undeployed or failing endpoint instead of showing a raw error', async () => {
+  const missing = await loadPage('Taalim_Smart_AI_Public.html?slug=bla-act', { settle: 30, publicFunctionMissing: true });
+  assert.match(missing.document.getElementById('orgDesc').textContent, /غير مفعّلة|pas encore activé/i, 'bilingual explanation for a missing deployment');
+  assert.ok(missing.document.querySelector('#courses a[href*="contact.html"]'), 'contact fallback link offered');
+  assert.equal(missing.document.getElementById('leadForm').classList.contains('hidden'), true, 'form hidden when the backend is absent');
+
+  const broken = await loadPage('Taalim_Smart_AI_Public.html?slug=bla-act', { settle: 30, publicFunctionBroken: true });
+  assert.match(broken.document.getElementById('orgDesc').textContent, /تعذّر|Impossible/i, 'server error explained');
+  assert.equal(broken.document.querySelectorAll('#courses p.muted').length, 1);
+});
+
+test('public page accepts ?id= as well as ?slug= so a missing slug never blocks enrolment', async () => {
+  const page = await loadPage('Taalim_Smart_AI_Public.html?id=5c1f3a2e-8a1b-4c5d-9e0f-1234567890ab', { settle: 30 });
+  const url = page.mock.calls.fetch[0][0];
+  assert.match(url, /public-school\?slug=5c1f3a2e-8a1b-4c5d-9e0f-1234567890ab/);
+  assert.match(page.document.getElementById('orgName').textContent, /British Language Academy/);
+});
+
 test('public institution page lists courses, honours ?course=, applies a course and submits a lead', async () => {
   const page = await loadPage('Taalim_Smart_AI_Public.html?slug=academie-test&course=c2');
   const { document, click, submit, mock } = page;
@@ -629,5 +678,19 @@ test('legacy entry points redirect into the current application', async () => {
     const html = fs.readFileSync(path.join(ROOT, stub), 'utf8');
     assert.match(html, /location\.replace\(new URL\(["']\.\/site\//, `${stub} redirects to ./site/`);
     assert.match(html, /<h1>Taalim Smart<\/h1>/, `${stub} fallback link`);
+  }
+});
+
+test('every interactive control on every page responds without throwing', async () => {
+  for (const page of PAGES) {
+    const { document, errors } = await loadPage(page, { loggedIn: true, settle: 80 });
+    const baseline = errors.length;
+    const controls = [...document.querySelectorAll('button, a[href="#"], a[href=""], [data-apply-course]')]
+      .filter((el) => !el.disabled && !el.classList.contains('hidden'));
+    for (const el of controls.slice(0, 70)) {
+      try { el.click(); } catch (e) { /* uncaught handler errors surface through jsdomError */ }
+      await new Promise((r) => setTimeout(r, 12));
+    }
+    assert.equal(errors.length, baseline, `${page} control threw: ${errors.slice(baseline).join(' | ')}`);
   }
 });
