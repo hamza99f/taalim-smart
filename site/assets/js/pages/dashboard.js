@@ -412,6 +412,9 @@ document.addEventListener('DOMContentLoaded', function () {
         if (f.type === 'datetime-local' && value) {
           var date = new Date(value);
           if (!isNaN(date.getTime())) value = new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+        } else if (f.type === 'date' && value) {
+          // Date inputs need YYYY-MM-DD; a timestamptz column serialises as full ISO, a date as plain.
+          value = String(value).slice(0, 10);
         }
         el.value = String(value);
       }
