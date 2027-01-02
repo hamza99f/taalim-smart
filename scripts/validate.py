@@ -141,6 +141,28 @@ def main():
         check_js_source(edge_logic.read_text(encoding="utf-8"), str(edge_logic.relative_to(ROOT)))
         print(f"OK: {edge_logic.relative_to(ROOT)}")
 
+    # Schema contract: every table/RPC/Edge Function the client or the functions call must be
+    # documented in supabase/README.md or created by a migration — code and schema cannot drift.
+    client_sources = "\n".join(p.read_text(encoding="utf-8") for p in JS_FILES)
+    fn_dir = ROOT / "supabase" / "functions"
+    if fn_dir.exists():
+        client_sources += "\n" + "\n".join(
+            p.read_text(encoding="utf-8") for p in sorted(fn_dir.rglob("index.ts")))
+    referenced = sorted(set(
+        re.findall(r"\.from\(['\"]([a-z_][a-z0-9_]*)['\"]\)", client_sources)
+        + re.findall(r"\.rpc\(['\"]([a-z_][a-z0-9_]*)['\"]", client_sources)
+        + re.findall(r"\.invoke\(['\"]([a-z_][a-z0-9_-]*)['\"]", client_sources)
+    ))
+    documented = (ROOT / "supabase" / "README.md").read_text(encoding="utf-8")
+    migrations = ROOT / "supabase" / "migrations"
+    if migrations.exists():
+        documented += "\n" + "\n".join(p.read_text(encoding="utf-8") for p in sorted(migrations.glob("*.sql")))
+    for name in referenced:
+        if name not in documented:
+            raise SystemExit(f"Schema contract broken: '{name}' is called by the code but is neither "
+                             "documented in supabase/README.md nor created by a migration")
+    print(f"OK: schema contract ({len(referenced)} referenced objects documented)")
+
     print(f"Static smoke checks passed ({len(HTML_FILES)} HTML, {len(JS_FILES)} JS files).")
 
 

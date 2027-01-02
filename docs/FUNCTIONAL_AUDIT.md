@@ -58,7 +58,7 @@ Static checks: `python3 scripts/validate.py`.
 
 ```bash
 python3 scripts/validate.py        # 24 HTML / 16 JS files + Edge Function logic, links, anchors, secrets
-npm test                           # 92 tests: app (24) + audit (35) + android (16) + edge (17)
+npm test                           # 94 tests: app (24) + audit (35) + android (17) + edge (18)
 python3 -m http.server 8080 --directory site   # local smoke test of every route
 ```
 
@@ -144,3 +144,29 @@ project `joixktocuvosaophirnw` and committed the identical migration to GitHub
   enabling in Supabase Auth settings.
 - A two-account live test (owner/admin versus staff) is still pending; no test users
   or production records were created or modified for this check.
+
+## Phase 10 — hosting parity, schema contract and signing readiness (2027-01-02)
+
+Re-audit on top of the merged Phase 7–9 state of `main` (suites now **94 tests**:
+app 24 · audit 35 · android 17 · edge 18).
+
+| # | Defect found | Repair |
+| --- | --- | --- |
+| 1 | Hosting drift: `site/_redirects` defines 11 clean-URL redirects, but Netlify (`netlify.toml`) had only 6 and Render (`render.yaml`) only 7 — `/public`, `/confirm-email`, `/reset-password`, `/help`, `/contact` 404'd on those hosts | All three configs now expose the same source→destination map (parity asserted by a unit test that parses all three files) |
+| 2 | No machine check that the tables/RPC/functions the code calls match the documented schema — silent drift like the Phase 7 lead-columns bug could recur | `scripts/validate.py` now extracts every `.from('…')`, `.rpc('…')` and `.invoke('…')` target from the client + Edge Functions (7 objects) and fails unless each is documented in `supabase/README.md` or created by a migration |
+| 3 | Android signing was fully wired in CI but creating the upload keystore was a manual copy-paste step | `scripts/generate-android-keystore.sh` (owner-run): refuses to overwrite an existing keystore (verified live in this session), creates RSA-4096/10000-day JKS matching the runbook, chmod 600, prints the exact `gh secret set` commands without ever printing passwords |
+
+Notes verified during this phase (no code change needed):
+
+- The live-tracked migration `20270101162722` adds `leads.email/message/preferred_time`;
+  `preferred_language`/`consent_at` are covered by §6 of `20261231000001` in the repository
+  chain, and the Edge Function's schema-drift retry drops them gracefully if the live column
+  is absent. Applied migrations were not edited retroactively.
+- The orphan branch `feature-branch` has no merge base with `main` (standalone initial upload)
+  and was left untouched; all other branches are either merged history or this branch.
+- Evidence limits in this sandbox: artifact/APK/log downloads from `*.blob.core.windows.net` /
+  `release-assets.githubusercontent.com` fail with EOF (egress allow-list), and the live site /
+  Supabase hosts return HTTP 000, so published-artifact checks rely on GitHub API metadata
+  (run conclusions, release asset names/sizes) plus a local `npx cap sync android` — the exact
+  command CI runs — whose packaged assets were verified to contain the current pages
+  (`og:title` present, dashboard `canManage` present) before the generated folder was removed.

@@ -54,6 +54,11 @@ The keystore is the identity of your app. **Lose it and you cannot update the ap
 Signing is enabled and you use the Play-provided key reset flow).
 
 ```bash
+# Preferred: the owner-run helper refuses to overwrite an existing keystore, creates it
+# owner-only (0600) and prints the exact `gh secret set` commands for the four secrets below.
+bash scripts/generate-android-keystore.sh
+
+# Equivalent manual form:
 keytool -genkeypair -v \
   -keystore taalim-upload.jks \
   -alias taalim-upload \

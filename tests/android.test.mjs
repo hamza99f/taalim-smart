@@ -363,6 +363,21 @@ test('external links open in the in-app browser while internal links stay in the
   assert.equal(page.native.calls.some((c) => c[0] === 'Browser.open'), false, 'internal navigation untouched');
 });
 
+test('owner keystore script refuses overwrite, needs keytool and prints the secret commands', () => {
+  const scriptPath = path.join(ROOT, 'scripts', 'generate-android-keystore.sh');
+  const script = fs.readFileSync(scriptPath, 'utf8');
+  assert.ok(fs.statSync(scriptPath).mode & 0o111, 'script is executable');
+  assert.match(script, /Refusing to overwrite/, 'an existing keystore is never replaced');
+  assert.match(script, /-genkeypair/, 'generates a key pair');
+  assert.match(script, /keytool "\$\{KEYTOOL_ARGS\[@\]\}"/, 'invokes keytool with those arguments');
+  assert.match(script, /-keysize 4096 -validity 10000/, 'matches the documented key strength/lifetime');
+  assert.match(script, /gh secret set ANDROID_KEYSTORE_BASE64/, 'prints the exact secret-storage commands');
+  assert.match(script, /touch|chmod 600/, 'keystore is created owner-only');
+  const gitignore = read(ROOT, '.gitignore');
+  assert.match(gitignore, /^\*\.jks$/m, '*.jks can never be committed');
+  assert.match(gitignore, /android\/keystore\.properties/, 'local signing properties stay out of git');
+});
+
 test('offline banner reacts to Capacitor network events and language changes', async () => {
   const page = await loadNativePage();
   const networkListener = page.native.netListeners[0];
