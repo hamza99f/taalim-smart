@@ -108,3 +108,14 @@ Real-browser and live-Supabase checks cannot run in the build sandbox and are ma
 - All dashboard queries are scoped by `organization_id` and protected by Supabase RLS.
 - `next` redirects are validated against the site origin; user content is escaped before HTML rendering.
 - See `supabase/README.md` for the migration and dashboard settings that require owner action.
+
+---
+
+## 👨‍💻 Developer & Project Owner
+
+**Developer:** [@hamza99f](https://github.com/hamza99f)  
+**Project:** Taalim Smart  
+**Copyright:** © 2027 hamza99f  
+**All Rights Reserved.**
+
+Built with passion ❤️
