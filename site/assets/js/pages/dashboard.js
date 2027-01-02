@@ -206,10 +206,9 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   /* ---------- Academic data manager (students, teachers, lessons, exams, enrollments) ----------
-     These tables exist in the live schema with member-read / owner-admin-write RLS, but their
-     exact columns are not in this repository, so the manager is schema-tolerant like the rest
-     of the dashboard: it renders whatever columns come back and, on insert/update, retries
-     without any column the database says does not exist instead of failing the whole save. */
+     Field names below are matched to the live public schema (verified from information_schema).
+     Reads and writes remain organization-scoped; RLS is authoritative. The fallback retry only
+     drops a genuinely missing optional column when an older deployment has schema drift. */
   var MGR_TABLES = ['students', 'teachers', 'lessons', 'exams', 'enrollments'];
   var ENTITIES = {
     students: { labelKey: 'dash.students', nameField: 'full_name', fields: [
