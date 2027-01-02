@@ -49,6 +49,11 @@ function makeMock(opts = {}) {
     organizations: [{ id: 'o1', name: 'Académie Test', slug: opts.noSlug ? null : 'academie-test', city: 'Settat', phone: '0600000000', email: 'owner@school.ma' }],
     courses: [{ id: 'c1', organization_id: 'o1', name: 'IELTS', price: 900, currency: 'MAD', created_at: '2026-12-30T10:00:00Z' }],
     leads: [{ id: 'l1', organization_id: 'o1', full_name: 'Ali', phone: '0612345678', status: 'new', course_id: 'c1', created_at: '2026-12-30T10:00:00Z' }],
+    students: [{ id: 's1', organization_id: 'o1', full_name: 'Meryem Alaoui', phone: '0661112233', email: 'meryem@example.com', level: 'B1', created_at: '2026-12-29T10:00:00Z' }],
+    teachers: [{ id: 't1', organization_id: 'o1', full_name: 'Mr. Karim', subject: 'Anglais', phone: '0662223344', created_at: '2026-12-29T10:00:00Z' }],
+    lessons: [{ id: 'ls1', organization_id: 'o1', title: 'Present Simple', subject: 'Grammar', teacher_id: 't1', scheduled_at: '2027-01-05T10:00:00', created_at: '2026-12-29T10:00:00Z' }],
+    exams: [{ id: 'e1', organization_id: 'o1', title: 'Examen mi-parcours', subject: 'Anglais', lesson_id: 'ls1', exam_date: '2027-01-20', max_score: 20, created_at: '2026-12-29T10:00:00Z' }],
+    enrollments: [{ id: 'en1', organization_id: 'o1', student_id: 's1', course_id: 'c1', status: 'active', created_at: '2026-12-29T10:00:00Z' }],
     contact_messages: []
   };
   const query = (table) => {
@@ -606,6 +611,79 @@ test('read-only dashboard members see no mutating controls and cannot submit cou
   document.getElementById('leadConsent').checked = true;
   await submit('#leadForm');
   assert.ok(!mock.calls.db.slice(before).some((c) => c.table === 'leads' && c.op === 'insert'), 'no lead insert from a read-only member');
+});
+
+test('academic tab lists, creates, edits and deletes students, teachers, lessons, exams and enrollments', async () => {
+  const page = await loadPage('dashboard.html', { loggedIn: true });
+  const { document, click, submit, mock, wait } = page;
+  click('#tabAcademic');
+  assert.equal(document.getElementById('viewAcademic').classList.contains('hidden'), false, 'academic view opens');
+  await wait(400);
+  assert.match(document.getElementById('mgrList').textContent, /Meryem Alaoui/, 'students listed from the database');
+  assert.ok(document.getElementById('mgr_full_name'), 'student form fields rendered');
+
+  // Create a student (owner/admin path) scoped to this organisation.
+  document.getElementById('mgr_full_name').value = 'Omar Haddad';
+  document.getElementById('mgr_phone').value = '0663334455';
+  await submit('#mgrForm');
+  await wait(300);
+  let ins = mock.calls.db.find((c) => c.table === 'students' && c.op === 'insert');
+  assert.ok(ins, 'student insert sent');
+  assert.equal(ins.payload.full_name, 'Omar Haddad');
+  assert.equal(ins.payload.organization_id, 'o1', 'record scoped to the organisation');
+  assert.match(document.getElementById('mgrList').textContent, /Omar Haddad/, 'new student appears after reload');
+
+  // Switch entity: teachers are listed, and editing goes through update scoped by id + org.
+  document.getElementById('mgrEntity').value = 'teachers';
+  document.getElementById('mgrEntity').dispatchEvent(new document.defaultView.Event('change', { bubbles: true }));
+  await wait(400);
+  assert.match(document.getElementById('mgrList').textContent, /Mr\. Karim/, 'teachers listed');
+  assert.equal(document.getElementById('mgr_subject').value, '', 'teacher form starts empty');
+  click('[data-edit-mgr="teachers:t1"]');
+  assert.equal(document.getElementById('mgr_full_name').value, 'Mr. Karim', 'edit pre-fills the teacher');
+  document.getElementById('mgr_subject').value = 'Anglais B2';
+  await submit('#mgrForm');
+  await wait(300);
+  const upd = mock.calls.db.find((c) => c.table === 'teachers' && c.op === 'update');
+  assert.ok(upd, 'teacher update sent');
+  assert.equal(upd.payload.subject, 'Anglais B2');
+  assert.ok(upd.filters.some(([k, v]) => k === 'id' && v === 't1'), 'update targets the edited row');
+
+  // Lessons: teacher select is populated from real teacher rows.
+  document.getElementById('mgrEntity').value = 'lessons';
+  document.getElementById('mgrEntity').dispatchEvent(new document.defaultView.Event('change', { bubbles: true }));
+  await wait(400);
+  assert.match(document.getElementById('mgrList').textContent, /Present Simple/, 'lessons listed');
+  const teacherOptions = [...document.getElementById('mgr_teacher_id').options].map((o) => o.textContent);
+  assert.ok(teacherOptions.some((t) => /Karim/.test(t)), `teacher select populated: ${teacherOptions}`);
+
+  // Enrollments show student + course names; delete is org-scoped.
+  document.getElementById('mgrEntity').value = 'enrollments';
+  document.getElementById('mgrEntity').dispatchEvent(new document.defaultView.Event('change', { bubbles: true }));
+  await wait(400);
+  assert.match(document.getElementById('mgrList').textContent, /Meryem Alaoui/, 'enrollment shows the student name');
+  assert.match(document.getElementById('mgrList').textContent, /IELTS/, 'enrollment shows the course name');
+  click('[data-delete-mgr="enrollments:en1"]');
+  await wait(300);
+  const del = mock.calls.db.find((c) => c.table === 'enrollments' && c.op === 'delete');
+  assert.ok(del, 'enrollment delete sent');
+  assert.ok(del.filters.some(([k, v]) => k === 'organization_id' && v === 'o1'), 'delete stays scoped to the organisation');
+});
+
+test('read-only members cannot mutate academic data', async () => {
+  const page = await loadPage('dashboard.html', { loggedIn: true, memberRole: 'member' });
+  const { document, click, submit, mock, wait } = page;
+  click('#tabAcademic');
+  await wait(400);
+  assert.match(document.getElementById('mgrList').textContent, /Meryem Alaoui/, 'read-only members still see their organisation students');
+  assert.equal(document.getElementById('mgrSubmitBtn').disabled, true, 'academic submit disabled');
+  assert.equal(document.querySelector('[data-edit-mgr]'), null, 'no academic edit buttons');
+  assert.equal(document.querySelector('[data-delete-mgr]'), null, 'no academic delete buttons');
+  const before = mock.calls.db.length;
+  document.getElementById('mgr_full_name').value = 'Sneaky Student';
+  await submit('#mgrForm');
+  assert.ok(!mock.calls.db.slice(before).some((c) => c.table === 'students'), 'forged submit sends no students query');
+  assert.match(document.getElementById('mgrMsg').textContent, /للعرض فقط|lecture seule/i, 'refusal explained');
 });
 
 test('student portal accepts a pasted public link that carries ?id= instead of ?slug=', async () => {

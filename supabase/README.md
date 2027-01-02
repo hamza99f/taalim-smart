@@ -13,6 +13,7 @@
 | `organization_members` (`user_id`, `organization_id`, `role`) | `loadOrg()` queries membership by `user_id` |
 | `courses` (`id`, `organization_id`, `name`, `price`, `currency`, `created_at`) | `loadDashboard()` and `addCourseBtn` |
 | `leads` (`id`, `organization_id`, `course_id`, `full_name`, `phone`, `current_level`, `status`, `consent`, `consent_at`, `source`, `created_at`, `updated_at`) | `loadDashboard()`, `renderLeadRows()`, `addLeadBtn` |
+| `students`, `teachers`, `lessons`, `exams`, `enrollments` (each `organization_id` + entity columns exist only in the live schema; no DDL for them is in this repo) | Live RLS migration `20270102122444` (member SELECT / owner-admin write); dashboard academic-data tab (`dashboard.js` ENTITIES) reads/writes them schema-tolerantly |
 | RPC `create_organization(org_name, org_city, org_phone, org_email)` | `createOrgBtn` |
 | Edge Function `public-school` | `Taalim_Smart_AI_Public.html` (GET `?slug=`, POST lead payload) |
 

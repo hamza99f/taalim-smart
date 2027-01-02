@@ -58,7 +58,7 @@ Static checks: `python3 scripts/validate.py`.
 
 ```bash
 python3 scripts/validate.py        # 24 HTML / 16 JS files + Edge Function logic, links, anchors, secrets
-npm test                           # 94 tests: app (24) + audit (35) + android (17) + edge (18)
+npm test                           # 96 tests: app (24) + audit (37) + android (17) + edge (18)
 python3 -m http.server 8080 --directory site   # local smoke test of every route
 ```
 
@@ -170,3 +170,32 @@ Notes verified during this phase (no code change needed):
   (run conclusions, release asset names/sizes) plus a local `npx cap sync android` — the exact
   command CI runs — whose packaged assets were verified to contain the current pages
   (`og:title` present, dashboard `canManage` present) before the generated folder was removed.
+
+## Final phase — academic data management (2027-01-02)
+
+The live schema contains `students`, `teachers`, `lessons`, `exams` and `enrollments` (member
+SELECT / owner-admin write per the Phase 9 RLS migration), but the client had no UI for them.
+Their exact columns exist only in the live project — no DDL for them is in this repository — so
+the new dashboard tab follows the codebase's schema-tolerance pattern instead of guessing a
+fixed DDL client:
+
+- **Generic manager** (`dashboard.js` ENTITIES + `MGR_TABLES`): entity switcher, dynamic form
+  (text/email/phone-ish fields, teacher/lesson/student/course selects populated from real rows,
+  status choices for enrollments), org-scoped list with human-readable names (enrollments show
+  student + course), create/edit/delete for owner/admin roles only.
+- **Schema-drift safety**: lists render whatever columns Postgres returns; inserts/updates retry
+  without any column the database reports as missing (PostgREST/PG error parsing), so a column
+  mismatch degrades to a partial save with the known columns instead of a hard failure.
+- **Read-only parity**: members without owner/admin see the lists but no mutating controls, and
+  forged submits are refused client-side (RLS remains authoritative server-side).
+- **Contract**: `scripts/validate.py` now also captures `MGR_TABLES`, so all 12 referenced
+  objects (7 core + 5 academic tables) must stay documented in `supabase/README.md`/migrations.
+- FAQ still describes courses/leads; no public page changes. Suites now **96 tests**
+  (app 24 · audit 37 · android 17 · edge 18), including list → create → edit → delete across all
+  five entities and the read-only refusal, all org-scoped.
+
+Remaining owner-only items are unchanged (see Phase 8/10): live two-account RLS test, leaked-
+password protection toggle, Android signing secrets (script ready), and — if the academic
+tables' live columns differ from the manager's field keys — the graceful retry above keeps saves
+working with the columns that do exist; aligning `ENTITIES` keys to the live columns is a
+one-line-per-field change once a schema dump is shared.

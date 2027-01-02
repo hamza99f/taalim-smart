@@ -158,6 +158,7 @@ document.addEventListener('DOMContentLoaded', function () {
     renderCourses();
     renderLeads();
     renderActivity();
+    if (T.$('mgrList')) { renderMgrForm(); renderMgrList(); }
   }
 
   function switchTab(tab) {
@@ -183,7 +184,7 @@ document.addEventListener('DOMContentLoaded', function () {
       T.$('editLogoPreview').classList.remove('hidden');
     }
     if (!canManage()) {
-      ['saveInstitutionBtn', 'addCourseBtn', 'addLeadBtn'].forEach(function (id) {
+      ['saveInstitutionBtn', 'addCourseBtn', 'addLeadBtn', 'mgrSubmitBtn'].forEach(function (id) {
         if (T.$(id)) T.$(id).disabled = true;
       });
       T.showMsg('instSettingsMsg', T.t('dash.readOnly'), 'warn');
@@ -203,6 +204,283 @@ document.addEventListener('DOMContentLoaded', function () {
     state.courseHasDescription = state.courses.some(function (c) { return 'description' in c; });
     renderAll();
   }
+
+  /* ---------- Academic data manager (students, teachers, lessons, exams, enrollments) ----------
+     These tables exist in the live schema with member-read / owner-admin-write RLS, but their
+     exact columns are not in this repository, so the manager is schema-tolerant like the rest
+     of the dashboard: it renders whatever columns come back and, on insert/update, retries
+     without any column the database says does not exist instead of failing the whole save. */
+  var MGR_TABLES = ['students', 'teachers', 'lessons', 'exams', 'enrollments'];
+  var ENTITIES = {
+    students: { labelKey: 'dash.students', nameField: 'full_name', fields: [
+      { key: 'full_name', labelKey: 'mgr.fullName', required: true },
+      { key: 'phone', labelKey: 'dash.leadPhone' },
+      { key: 'email', labelKey: 'auth.email', type: 'email' },
+      { key: 'level', labelKey: 'dash.leadLevel' } ] },
+    teachers: { labelKey: 'dash.teachers', nameField: 'full_name', fields: [
+      { key: 'full_name', labelKey: 'mgr.fullName', required: true },
+      { key: 'subject', labelKey: 'mgr.subject' },
+      { key: 'phone', labelKey: 'dash.leadPhone' },
+      { key: 'email', labelKey: 'auth.email', type: 'email' } ] },
+    lessons: { labelKey: 'dash.lessons', nameField: 'title', fields: [
+      { key: 'title', labelKey: 'mgr.title', required: true },
+      { key: 'subject', labelKey: 'mgr.subject' },
+      { key: 'teacher_id', labelKey: 'mgr.teacher', type: 'select', source: 'teachers' },
+      { key: 'scheduled_at', labelKey: 'mgr.scheduledAt', type: 'datetime-local' } ] },
+    exams: { labelKey: 'dash.exams', nameField: 'title', fields: [
+      { key: 'title', labelKey: 'mgr.title', required: true },
+      { key: 'subject', labelKey: 'mgr.subject' },
+      { key: 'lesson_id', labelKey: 'mgr.lesson', type: 'select', source: 'lessons' },
+      { key: 'exam_date', labelKey: 'mgr.examDate', type: 'date' },
+      { key: 'max_score', labelKey: 'mgr.maxScore', type: 'number' } ] },
+    enrollments: { labelKey: 'dash.enrollments', nameField: null, fields: [
+      { key: 'student_id', labelKey: 'mgr.student', type: 'select', source: 'students', required: true },
+      { key: 'course_id', labelKey: 'dash.leadCourse', type: 'select', source: 'courses' },
+      { key: 'status', labelKey: 'dash.status', type: 'select', options: [
+        { value: 'active', labelKey: 'mgr.statusActive' },
+        { value: 'completed', labelKey: 'mgr.statusCompleted' },
+        { value: 'cancelled', labelKey: 'mgr.statusCancelled' } ] } ] }
+  };
+  var mgrCache = Object.create(null);
+  var mgrEntity = 'students';
+  var mgrEditingId = null;
+
+  function mgrName(row) {
+    return (row && (row.full_name || row.name || row.title || row.subject)) || '';
+  }
+  function mgrFind(table, id) {
+    if (table === 'courses') return state.courses.find(function (c) { return String(c.id) === String(id); }) || null;
+    return (mgrCache[table] || []).find(function (r) { return String(r.id) === String(id); }) || null;
+  }
+  function mgrDisplay(row, entity) {
+    if (entity === 'enrollments') {
+      var student = row.student_id ? mgrFind('students', row.student_id) : null;
+      var course = row.course_id ? mgrFind('courses', row.course_id) : null;
+      var statusKeys = { active: 'mgr.statusActive', completed: 'mgr.statusCompleted', cancelled: 'mgr.statusCancelled' };
+      var parts = [student ? mgrName(student) : row.student_id, course ? course.name : row.course_id,
+        row.status ? T.t(statusKeys[row.status] || 'mgr.statusActive') : ''].filter(Boolean);
+      return parts.length ? parts.join(' · ') : String(row.id || '—');
+    }
+    var name = mgrName(row);
+    if (name) return name;
+    return row.id != null ? String(row.id).slice(0, 8) : '—';
+  }
+  function mgrSubtitle(row, entity) {
+    if (entity === 'enrollments') return '';
+    var keys = ['subject', 'phone', 'email', 'level', 'scheduled_at', 'exam_date', 'max_score'];
+    var nameField = ENTITIES[entity] && ENTITIES[entity].nameField;
+    return keys.filter(function (k) { return k !== nameField && row[k] != null && row[k] !== ''; })
+      .map(function (k) { return /(_at|_date)$/.test(k) ? T.formatDate(row[k]) : String(row[k]); }).join(' · ');
+  }
+
+  async function loadMgrEntity(entity) {
+    if (mgrCache[entity]) return mgrCache[entity];
+    var db = T.supabase();
+    var res = await db.from(entity).select('*').eq('organization_id', state.orgId).order('created_at', { ascending: false });
+    if (res.error) res = await db.from(entity).select('*').eq('organization_id', state.orgId);
+    if (res.error) throw res.error;
+    mgrCache[entity] = res.data || [];
+    return mgrCache[entity];
+  }
+
+  function mgrSourceRows(field) {
+    if (!field.source) return [];
+    if (field.source === 'courses') return state.courses;
+    return mgrCache[field.source] || [];
+  }
+
+  function renderMgrForm() {
+    var box = T.$('mgrFields');
+    if (!box) return;
+    var cfg = ENTITIES[mgrEntity];
+    var previous = {};
+    cfg.fields.forEach(function (f) { var el = T.$('mgr_' + f.key); if (el) previous[f.key] = el.value; });
+    box.innerHTML = '';
+    cfg.fields.forEach(function (f) {
+      var label = document.createElement('label');
+      label.setAttribute('for', 'mgr_' + f.key);
+      label.textContent = T.t(f.labelKey) + (f.required ? ' *' : '');
+      box.appendChild(label);
+      var input;
+      if (f.type === 'select') {
+        input = document.createElement('select');
+        var empty = document.createElement('option');
+        empty.value = '';
+        empty.textContent = '—';
+        input.appendChild(empty);
+        var options = f.options || mgrSourceRows(f).map(function (r) {
+          return { value: r.id, text: mgrDisplay(r, f.source || mgrEntity) };
+        });
+        options.forEach(function (o) {
+          var opt = document.createElement('option');
+          opt.value = o.value;
+          opt.textContent = o.text || T.t(o.labelKey || '');
+          input.appendChild(opt);
+        });
+      } else {
+        input = document.createElement('input');
+        input.type = f.type || 'text';
+        if (f.type === 'number') { input.min = '0'; input.step = 'any'; }
+      }
+      input.id = 'mgr_' + f.key;
+      input.name = f.key;
+      if (previous[f.key] != null) input.value = previous[f.key];
+      box.appendChild(input);
+    });
+    var submit = T.$('mgrSubmitBtn');
+    if (submit) {
+      submit.textContent = T.t(mgrEditingId ? 'common.save' : 'dash.dataAdd');
+      submit.disabled = !canManage();
+    }
+    var cancel = T.$('mgrCancelBtn');
+    if (cancel) cancel.classList.toggle('hidden', !mgrEditingId);
+    var title = T.$('mgrListTitle');
+    if (title) title.textContent = T.t(cfg.labelKey);
+  }
+
+  function renderMgrList() {
+    var box = T.$('mgrList');
+    if (!box) return;
+    var rows = mgrCache[mgrEntity] || [];
+    if (!rows.length) { box.innerHTML = '<p class="muted">' + T.esc(T.t('dash.dataEmpty')) + '</p>'; return; }
+    box.innerHTML = '<div style="display:grid;gap:9px">' + rows.map(function (r) {
+      var sub = mgrSubtitle(r, mgrEntity);
+      return '<div class="course-item"><div><strong>' + T.esc(mgrDisplay(r, mgrEntity)) + '</strong>' +
+        (sub ? '<div class="muted small">' + T.esc(sub) + '</div>' : '') +
+        (r.created_at ? '<div class="muted small">' + T.esc(T.formatDate(r.created_at)) + '</div>' : '') + '</div>' +
+        (canManage() ? '<div class="btn-row">' +
+          '<button type="button" class="btn btn-secondary btn-sm" data-edit-mgr="' + T.esc(mgrEntity + ':' + r.id) + '">' + T.esc(T.t('common.edit')) + '</button>' +
+          '<button type="button" class="btn btn-danger btn-sm" data-delete-mgr="' + T.esc(mgrEntity + ':' + r.id) + '">' + T.esc(T.t('dash.delete')) + '</button></div>' : '') +
+        '</div>';
+    }).join('') + '</div>';
+  }
+
+  function unknownColumnName(error) {
+    var msg = String((error && error.message) || '');
+    var m = msg.match(/find the '([a-z_][a-z0-9_]*)' column/) ||
+      msg.match(/column\s+["']?([a-z_][a-z0-9_]*)["']?\s+(?:of|does)/i) ||
+      msg.match(/["']([a-z_][a-z0-9_]*)["']\s+column/i);
+    return m ? m[1] : null;
+  }
+
+  async function mgrMutate(table, op, payload, id) {
+    var attempt = Object.assign({}, payload);
+    for (var i = 0; i < 6; i++) {
+      var q = T.supabase().from(table);
+      var res = op === 'insert' ? await q.insert(attempt)
+        : await q.update(attempt).eq('id', id).eq('organization_id', state.orgId);
+      if (!res.error) return res;
+      var col = unknownColumnName(res.error);
+      if (!col || !(col in attempt)) return res;
+      delete attempt[col];
+    }
+    return { error: { message: T.t('dash.loadError') } };
+  }
+
+  async function refreshMgr() {
+    mgrCache = Object.create(null);
+    try { await loadMgrEntity(mgrEntity); } catch (err) { T.toast(T.errText(err), 'err'); }
+    renderMgrForm();
+    renderMgrList();
+  }
+
+  function resetMgrEdit() {
+    mgrEditingId = null;
+    renderMgrForm();
+    var form = T.$('mgrForm');
+    if (form) form.reset();
+    renderMgrForm();
+  }
+
+  function startEditMgr(entity, id) {
+    var row = (mgrCache[entity] || []).find(function (r) { return String(r.id) === String(id); });
+    if (!row) return;
+    mgrEditingId = row.id;
+    renderMgrForm();
+    ENTITIES[entity].fields.forEach(function (f) {
+      var el = T.$('mgr_' + f.key);
+      if (el && row[f.key] != null) el.value = String(row[f.key]);
+    });
+    var submit = T.$('mgrSubmitBtn');
+    if (submit) submit.textContent = T.t('common.save');
+    var cancel = T.$('mgrCancelBtn');
+    if (cancel) cancel.classList.remove('hidden');
+    T.clearMsg('mgrMsg');
+  }
+
+  var mgrSelect = T.$('mgrEntity');
+  if (mgrSelect) mgrSelect.addEventListener('change', async function () {
+    mgrEntity = mgrSelect.value;
+    mgrEditingId = null;
+    T.clearMsg('mgrMsg');
+    var cfg = ENTITIES[mgrEntity];
+    var loads = [loadMgrEntity(mgrEntity).catch(function (err) { T.toast(T.errText(err), 'err'); })];
+    cfg.fields.forEach(function (f) {
+      if (f.source && f.source !== 'courses' && !mgrCache[f.source]) loads.push(loadMgrEntity(f.source).catch(function () {}));
+    });
+    await Promise.all(loads);
+    renderMgrForm();
+    renderMgrList();
+  });
+
+  var mgrFormEl = T.$('mgrForm');
+  if (mgrFormEl) mgrFormEl.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    T.clearMsg('mgrMsg');
+    if (!canManage()) return T.showMsg('mgrMsg', T.t('dash.readOnly'), 'warn');
+    var cfg = ENTITIES[mgrEntity];
+    var payload = { organization_id: state.orgId };
+    for (var i = 0; i < cfg.fields.length; i++) {
+      var f = cfg.fields[i];
+      var el = T.$('mgr_' + f.key);
+      var value = el ? String(el.value || '').trim() : '';
+      if (f.required && !value) return T.showMsg('mgrMsg', T.t(f.labelKey) + ' — ' + T.t('inst.validation'), 'err');
+      if (value !== '') payload[f.key] = f.type === 'number' ? Number(value) : value;
+    }
+    var btn = T.$('mgrSubmitBtn');
+    T.setBusy(btn, true);
+    try {
+      var res = mgrEditingId
+        ? await mgrMutate(mgrEntity, 'update', payload, mgrEditingId)
+        : await mgrMutate(mgrEntity, 'insert', payload, null);
+      if (res.error) throw res.error;
+      var wasEditing = mgrEditingId;
+      mgrEditingId = null;
+      T.showMsg('mgrMsg', T.t(wasEditing ? 'dash.dataUpdated' : 'dash.dataSaved'), 'ok');
+      await refreshMgr();
+      T.$('mgrForm').reset();
+      renderMgrForm();
+    } catch (err) { T.showMsg('mgrMsg', T.errText(err), 'err'); }
+    finally { T.setBusy(btn, false); if (!canManage()) btn.disabled = true; }
+  });
+
+  var mgrCancel = T.$('mgrCancelBtn');
+  if (mgrCancel) mgrCancel.addEventListener('click', function () { resetMgrEdit(); T.clearMsg('mgrMsg'); });
+
+  var mgrListEl = T.$('mgrList');
+  if (mgrListEl) mgrListEl.addEventListener('click', async function (e) {
+    var editBtn = e.target.closest('[data-edit-mgr]');
+    if (editBtn) {
+      if (!canManage()) return T.toast(T.t('dash.readOnly'), 'warn');
+      var parts = editBtn.getAttribute('data-edit-mgr').split(':');
+      mgrEntity = parts[0];
+      if (mgrSelect) mgrSelect.value = mgrEntity;
+      startEditMgr(parts[0], parts.slice(1).join(':'));
+      return;
+    }
+    var delBtn = e.target.closest('[data-delete-mgr]');
+    if (!delBtn) return;
+    if (!canManage()) return T.toast(T.t('dash.readOnly'), 'warn');
+    if (!confirm(T.t('dash.confirmDeleteLead'))) return;
+    var dp = delBtn.getAttribute('data-delete-mgr').split(':');
+    try {
+      var res = await T.supabase().from(dp[0]).delete().eq('id', dp.slice(1).join(':')).eq('organization_id', state.orgId);
+      if (res.error) throw res.error;
+      T.toast(T.t('dash.deleted'), 'ok');
+      mgrEditingId = null;
+      await refreshMgr();
+    } catch (err) { T.toast(T.errText(err), 'err'); }
+  });
 
   /* Tabs */
   T.$$('.app-tabs button[data-tab]').forEach(function (b) {
@@ -465,6 +743,7 @@ document.addEventListener('DOMContentLoaded', function () {
       }
       fillSettings();
       await loadData();
+      loadMgrEntity('students').then(function () { renderMgrForm(); renderMgrList(); }).catch(function () {});
       loading.classList.add('hidden');
       content.classList.remove('hidden');
     } catch (err) {
