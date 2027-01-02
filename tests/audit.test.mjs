@@ -53,7 +53,7 @@ function makeMock(opts = {}) {
     teachers: [{ id: 't1', organization_id: 'o1', full_name: 'Mr. Karim', specialization: 'Anglais', phone: '0662223344', created_at: '2026-12-29T10:00:00Z' }],
     lessons: [{ id: 'ls1', organization_id: 'o1', course_id: 'c1', title: 'Present Simple', teacher_id: 't1', starts_at: '2027-01-05T10:00:00Z', duration_minutes: 60, created_at: '2026-12-29T10:00:00Z' }],
     exams: [{ id: 'e1', organization_id: 'o1', course_id: 'c1', title: 'Examen mi-parcours', exam_date: '2027-01-20T10:00:00Z', max_score: 20, created_at: '2026-12-29T10:00:00Z' }],
-    enrollments: [{ id: 'en1', organization_id: 'o1', student_id: 's1', course_id: 'c1', enrolled_at: '2026-12-29', status: 'active', created_at: '2026-12-29T10:00:00Z' }],
+    enrollments: [{ id: 'en1', organization_id: 'o1', student_id: 's1', course_id: 'c1', enrolled_at: '2026-12-29T00:00:00+00:00', status: 'active', created_at: '2026-12-29T10:00:00Z' }],
     contact_messages: []
   };
   const query = (table) => {
@@ -673,6 +673,10 @@ test('academic tab lists, creates, edits and deletes students, teachers, lessons
   await wait(400);
   assert.match(document.getElementById('mgrList').textContent, /Meryem Alaoui/, 'enrollment shows the student name');
   assert.match(document.getElementById('mgrList').textContent, /IELTS/, 'enrollment shows the course name');
+  // Edit prefill: an ISO timestamp from the database must become YYYY-MM-DD for the date input.
+  click('[data-edit-mgr="enrollments:en1"]');
+  assert.equal(document.getElementById('mgr_enrolled_at').value, '2026-12-29', 'date prefill normalised from ISO timestamp');
+  click('#mgrCancelBtn');
   click('[data-delete-mgr="enrollments:en1"]');
   await wait(300);
   const del = mock.calls.db.find((c) => c.table === 'enrollments' && c.op === 'delete');
