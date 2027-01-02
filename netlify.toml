@@ -35,3 +35,28 @@
   from = "/profile"
   to = "/profile.html"
   status = 301
+
+[[redirects]]
+  from = "/public"
+  to = "/Taalim_Smart_AI_Public.html"
+  status = 301
+
+[[redirects]]
+  from = "/confirm-email"
+  to = "/confirm-email.html"
+  status = 301
+
+[[redirects]]
+  from = "/reset-password"
+  to = "/reset-password.html"
+  status = 301
+
+[[redirects]]
+  from = "/help"
+  to = "/help.html"
+  status = 301
+
+[[redirects]]
+  from = "/contact"
+  to = "/contact.html"
+  status = 301

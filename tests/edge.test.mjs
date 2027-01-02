@@ -177,6 +177,18 @@ test('public-school function trusts no caller input and uses the service role fr
   assert.doesNotMatch(src, /eyJ[A-Za-z0-9_-]{20,}\./, 'no hard-coded JWT');
 });
 
+test('all three hosting configs expose the same clean-URL redirects', () => {
+  const fromRedirects = read('site/_redirects').split('\n')
+    .filter((l) => l.trim() && !l.startsWith('#')).map((l) => l.trim().split(/\s+/)[0]);
+  const netlify = [...read('netlify.toml').matchAll(/from\s*=\s*"([^"]+)"/g)].map((m) => m[1]);
+  const render = [...read('render.yaml').matchAll(/source:\s*(\/\S+)/g)].map((m) => m[1]);
+  assert.ok(fromRedirects.length >= 10, `sanity: _redirects parsed (${fromRedirects.length})`);
+  for (const src of fromRedirects) {
+    assert.ok(netlify.includes(src), `netlify.toml is missing redirect ${src} (site/_redirects has it)`);
+    assert.ok(render.includes(src), `render.yaml is missing route ${src} (site/_redirects has it)`);
+  }
+});
+
 test('edge functions fail closed with a JSON 500 when platform secrets are missing', () => {
   const pub = read('supabase/functions/public-school/index.ts');
   assert.match(pub, /if \(!supabaseUrl \|\| !serviceKey\) return json\(\{ error: "server_error" \}, 500\)/, 'public-school guards missing env instead of crashing');

@@ -26,6 +26,18 @@ services:
       - type: rewrite
         source: /public
         destination: /Taalim_Smart_AI_Public.html
+      - type: redirect
+        source: /confirm-email
+        destination: /confirm-email.html
+      - type: redirect
+        source: /reset-password
+        destination: /reset-password.html
+      - type: redirect
+        source: /help
+        destination: /help.html
+      - type: redirect
+        source: /contact
+        destination: /contact.html
     headers:
       - path: /*
         name: X-Content-Type-Options
