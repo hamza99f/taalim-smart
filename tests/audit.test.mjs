@@ -656,6 +656,16 @@ test('academic tab lists, creates, edits and deletes students, teachers, lessons
   assert.match(document.getElementById('mgrList').textContent, /Present Simple/, 'lessons listed');
   const teacherOptions = [...document.getElementById('mgr_teacher_id').options].map((o) => o.textContent);
   assert.ok(teacherOptions.some((t) => /Karim/.test(t)), `teacher select populated: ${teacherOptions}`);
+  assert.ok(document.getElementById('mgr_course_id'), 'lesson course selector uses the real course_id column');
+  assert.ok(document.getElementById('mgr_starts_at'), 'lesson schedule uses the real starts_at column');
+  assert.equal(document.getElementById('mgr_scheduled_at'), null, 'obsolete scheduled_at column is not offered');
+
+  // Exams link to courses in the live schema (there is no lesson_id column).
+  document.getElementById('mgrEntity').value = 'exams';
+  document.getElementById('mgrEntity').dispatchEvent(new document.defaultView.Event('change', { bubbles: true }));
+  await wait(400);
+  assert.ok(document.getElementById('mgr_course_id'), 'exam course selector uses course_id');
+  assert.equal(document.getElementById('mgr_lesson_id'), null, 'obsolete lesson_id field is not offered');
 
   // Enrollments show student + course names; delete is org-scoped.
   document.getElementById('mgrEntity').value = 'enrollments';
