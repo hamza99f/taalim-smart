@@ -58,7 +58,7 @@ Static checks: `python3 scripts/validate.py`.
 
 ```bash
 python3 scripts/validate.py        # 24 HTML / 16 JS files + Edge Function logic, links, anchors, secrets
-npm test                           # 96 tests: app (24) + audit (37) + android (17) + edge (18)
+npm test                           # 98 tests: app (24) + audit (37) + android (18) + edge (19)
 python3 -m http.server 8080 --directory site   # local smoke test of every route
 ```
 
@@ -199,3 +199,17 @@ password protection toggle, Android signing secrets (script ready), and — if t
 tables' live columns differ from the manager's field keys — the graceful retry above keeps saves
 working with the columns that do exist; aligning `ENTITIES` keys to the live columns is a
 one-line-per-field change once a schema dump is shared.
+
+## Final release hardening (2027-01-02)
+
+| Area | Evidence gathered this phase | Status |
+| --- | --- | --- |
+| Android signing | Latest release `android-v1.0.0-22` body states `Release signing: false` — the four signing secrets are absent. Pipeline re-verified: Gradle reads the keystore path/passwords from env only (no hard-coded values), CI decodes base64 to a `chmod 600` file, prints certificates with `apksigner verify --print-certs` when signing is on, enables no shell tracing, and writes secret values only inside the `$GITHUB_ENV` block (GitHub-masked), never to stdout — all now unit-asserted. Owner keystore script verified incl. its refuse-to-overwrite guard | **BLOCKED on owner secrets** — run `scripts/generate-android-keystore.sh` once and set the 4 secrets; the next CI release then signs automatically. Signed output is explicitly **not** claimed until then |
+| Supabase RLS (10 tables + logo storage) | Fresh probe: `https://joixktocuvosaophirnw.supabase.co/auth/v1/health` → `SSL_ERROR_SYSCALL` / HTTP 000 from this sandbox (2027-01-02), so no live query was possible here. Static coverage is now regression-tested: the 7 organisation tables are member-SELECT/admin-write in `20270102122444`, core tables have RLS enabled in `20261231`, `contact_messages` is insert-only, logo storage is public-read/owner-write, and every SECURITY DEFINER function in the migrations pins `search_path` (the unit test initially miscounted a comment mentioning SECURITY DEFINER — fixed to count the attribute line). The owner's live `pg_policies` verification from Phase 9 stands; `supabase/tests/rls_isolation.sql` remains the owner-run two-account check | **Live two-account test BLOCKED here** (owner pastes the SQL; no test users were created by the agent) |
+| Leaked password protection | Still disabled per Phase 9 owner notes; enabling it is a dashboard toggle (Authentication settings) that does not affect existing accounts, subject to the free-plan limit recorded in commit `316ec5e`. No Supabase credential exists in this sandbox to flip it via API | **Owner action** (one toggle) |
+| Academic schema match | Forensic attempt on the orphan `feature-branch` archive `Taalim-Smart-AI-clean.zip`: the file was corrupted by GitHub's web-upload UTF-8 mangling (central directory destroyed, local headers garbled; only a `qa-e2e.mjs` path fragment is readable), so no live DDL could be recovered. `ENTITIES` therefore keeps the standard field keys plus the drift-retry; aligning to a real schema dump remains a one-line-per-field change when one is shared | **BLOCKED on a schema dump** — CRUD verified against realistic mocked rows; no column invention claimed as live fact |
+
+Suites now **98 tests** (app 24 · audit 37 · android 18 · edge 19), including the new
+RLS-coverage and signing-contract security tests. `validate.py` (with the 12-object schema
+contract) passes. Nothing production-facing was changed beyond tests/docs in this phase, so no
+new Pages/Android release was triggered by it.

@@ -177,6 +177,45 @@ test('public-school function trusts no caller input and uses the service role fr
   assert.doesNotMatch(src, /eyJ[A-Za-z0-9_-]{20,}\./, 'no hard-coded JWT');
 });
 
+test('RLS coverage: every organisation table is member-read/admin-write and definer functions pin search_path', () => {
+  const mig1 = read('supabase/migrations/20261231000001_extend_institution_and_contact.sql');
+  const mig2 = read('supabase/migrations/20270101162722_add_missing_public_lead_fields.sql');
+  const mig3 = read('supabase/migrations/20270102122444_enforce_org_admin_write_permissions.sql');
+  const all = mig1 + mig2 + mig3;
+
+  // Core tables explicitly RLS-enabled in the base migration.
+  for (const t of ['organizations', 'organization_members', 'contact_messages']) {
+    assert.match(all, new RegExp(`alter table public\\.${t} enable row level security`), `${t} has RLS enabled`);
+  }
+  // The seven organisation-scoped tables are recreated in the live hardening migration as
+  // member-SELECT plus owner/admin INSERT/UPDATE/DELETE.
+  for (const t of ['courses', 'leads', 'students', 'teachers', 'lessons', 'exams', 'enrollments']) {
+    assert.match(mig3, new RegExp(`'${t}'`), `${t} is covered by the admin-write hardening`);
+  }
+  for (const suffix of ['_member_select', '_admin_insert', '_admin_update', '_admin_delete']) {
+    assert.match(mig3, new RegExp(suffix), `policy ${suffix} is created`);
+  }
+  assert.match(mig3, /private\.is_org_admin\(organization_id\)/, 'writes check owner/admin membership server-side');
+  assert.match(mig1, /taalim_organizations_admin_update/, 'organisation edits are admin-only');
+
+  // Contact messages: exactly one policy in the repo migrations, and it is insert-only
+  // (reading stays service-role-only, matching the dashboard-only client usage).
+  const contactPolicies = [...mig1.matchAll(/create policy (\w+) on public\.contact_messages([\s\S]*?);/g)];
+  assert.equal(contactPolicies.length, 1, 'contact_messages has exactly one policy');
+  assert.match(contactPolicies[0][2], /for insert/, 'that policy is insert-only');
+
+  // Storage logos: public read, owner/admin write scoped by org folder.
+  assert.match(mig1, /taalim_logo_public_read/, 'logo bucket is publicly readable');
+  assert.match(mig1, /taalim_logo_owner_write/, 'logo writes are owner/admin-only');
+
+  // Every SECURITY DEFINER function must pin search_path (SQL injection via search_path guard).
+  // Count the attribute on its own line so the explanatory comment mentioning it is not miscounted.
+  const definers = (all.match(/^[ \t]*security definer[ \t]*$/gim) || []).length;
+  const searchPaths = (all.match(/set search_path/gi) || []).length;
+  assert.ok(definers >= 2, `expected the known definer helpers, found ${definers}`);
+  assert.equal(searchPaths, definers, 'every SECURITY DEFINER function sets search_path');
+});
+
 test('all three hosting configs expose the same clean-URL redirects', () => {
   const fromRedirects = read('site/_redirects').split('\n')
     .filter((l) => l.trim() && !l.startsWith('#')).map((l) => l.trim().split(/\s+/)[0]);

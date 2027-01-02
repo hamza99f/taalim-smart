@@ -363,6 +363,22 @@ test('external links open in the in-app browser while internal links stay in the
   assert.equal(page.native.calls.some((c) => c[0] === 'Browser.open'), false, 'internal navigation untouched');
 });
 
+test('release signing is env-only: decoded keystore is 0600, certificates are printed, secrets are never echoed', () => {
+  const wf = read(ROOT, '.github', 'workflows', 'build-android.yml');
+  assert.match(wf, /chmod 600/, 'decoded keystore file is owner-only');
+  assert.match(wf, /apksigner" verify --print-certs/, 'release certificate fingerprints are printed for verification');
+  assert.match(wf, /Release signing:/, 'the release notes always state signing on/off honestly');
+  assert.doesNotMatch(wf, /set -x/, 'shell tracing (which would leak secret values) is never enabled');
+  // Secret values may only be written into $GITHUB_ENV (masked by GitHub in logs) — never to stdout.
+  const withoutEnvBlock = wf.replace(/\{[\s\S]*?\} >> "\$GITHUB_ENV"/, '');
+  assert.doesNotMatch(withoutEnvBlock, /echo[^\n]*\$(KEYSTORE_PASSWORD|KEYSTORE_BASE64|KEY_PASSWORD)/, 'secret values are never echoed outside the GITHUB_ENV block');
+  const gradle = read(ANDROID, 'app', 'build.gradle');
+  assert.match(gradle, /storeFile file\(System\.getenv\("ANDROID_KEYSTORE_PATH"\)\)/, 'keystore path comes from the environment only');
+  assert.doesNotMatch(gradle, /storePassword\s+"/, 'no hard-coded store password');
+  assert.doesNotMatch(gradle, /keyPassword\s+"/, 'no hard-coded key password');
+  assert.doesNotMatch(gradle, /storeFile\s+file\("[^"]*\.jks"\)/, 'no committed keystore path');
+});
+
 test('owner keystore script refuses overwrite, needs keytool and prints the secret commands', () => {
   const scriptPath = path.join(ROOT, 'scripts', 'generate-android-keystore.sh');
   const script = fs.readFileSync(scriptPath, 'utf8');
