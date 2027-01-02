@@ -50,10 +50,10 @@ function makeMock(opts = {}) {
     courses: [{ id: 'c1', organization_id: 'o1', name: 'IELTS', price: 900, currency: 'MAD', created_at: '2026-12-30T10:00:00Z' }],
     leads: [{ id: 'l1', organization_id: 'o1', full_name: 'Ali', phone: '0612345678', status: 'new', course_id: 'c1', created_at: '2026-12-30T10:00:00Z' }],
     students: [{ id: 's1', organization_id: 'o1', full_name: 'Meryem Alaoui', phone: '0661112233', email: 'meryem@example.com', level: 'B1', created_at: '2026-12-29T10:00:00Z' }],
-    teachers: [{ id: 't1', organization_id: 'o1', full_name: 'Mr. Karim', subject: 'Anglais', phone: '0662223344', created_at: '2026-12-29T10:00:00Z' }],
-    lessons: [{ id: 'ls1', organization_id: 'o1', title: 'Present Simple', subject: 'Grammar', teacher_id: 't1', scheduled_at: '2027-01-05T10:00:00', created_at: '2026-12-29T10:00:00Z' }],
-    exams: [{ id: 'e1', organization_id: 'o1', title: 'Examen mi-parcours', subject: 'Anglais', lesson_id: 'ls1', exam_date: '2027-01-20', max_score: 20, created_at: '2026-12-29T10:00:00Z' }],
-    enrollments: [{ id: 'en1', organization_id: 'o1', student_id: 's1', course_id: 'c1', status: 'active', created_at: '2026-12-29T10:00:00Z' }],
+    teachers: [{ id: 't1', organization_id: 'o1', full_name: 'Mr. Karim', specialization: 'Anglais', phone: '0662223344', created_at: '2026-12-29T10:00:00Z' }],
+    lessons: [{ id: 'ls1', organization_id: 'o1', course_id: 'c1', title: 'Present Simple', teacher_id: 't1', starts_at: '2027-01-05T10:00:00Z', duration_minutes: 60, created_at: '2026-12-29T10:00:00Z' }],
+    exams: [{ id: 'e1', organization_id: 'o1', course_id: 'c1', title: 'Examen mi-parcours', exam_date: '2027-01-20T10:00:00Z', max_score: 20, created_at: '2026-12-29T10:00:00Z' }],
+    enrollments: [{ id: 'en1', organization_id: 'o1', student_id: 's1', course_id: 'c1', enrolled_at: '2026-12-29', status: 'active', created_at: '2026-12-29T10:00:00Z' }],
     contact_messages: []
   };
   const query = (table) => {
@@ -638,15 +638,15 @@ test('academic tab lists, creates, edits and deletes students, teachers, lessons
   document.getElementById('mgrEntity').dispatchEvent(new document.defaultView.Event('change', { bubbles: true }));
   await wait(400);
   assert.match(document.getElementById('mgrList').textContent, /Mr\. Karim/, 'teachers listed');
-  assert.equal(document.getElementById('mgr_subject').value, '', 'teacher form starts empty');
+  assert.equal(document.getElementById('mgr_specialization').value, '', 'teacher form starts empty');
   click('[data-edit-mgr="teachers:t1"]');
   assert.equal(document.getElementById('mgr_full_name').value, 'Mr. Karim', 'edit pre-fills the teacher');
-  document.getElementById('mgr_subject').value = 'Anglais B2';
+  document.getElementById('mgr_specialization').value = 'Anglais B2';
   await submit('#mgrForm');
   await wait(300);
   const upd = mock.calls.db.find((c) => c.table === 'teachers' && c.op === 'update');
   assert.ok(upd, 'teacher update sent');
-  assert.equal(upd.payload.subject, 'Anglais B2');
+  assert.equal(upd.payload.specialization, 'Anglais B2');
   assert.ok(upd.filters.some(([k, v]) => k === 'id' && v === 't1'), 'update targets the edited row');
 
   // Lessons: teacher select is populated from real teacher rows.
@@ -656,6 +656,16 @@ test('academic tab lists, creates, edits and deletes students, teachers, lessons
   assert.match(document.getElementById('mgrList').textContent, /Present Simple/, 'lessons listed');
   const teacherOptions = [...document.getElementById('mgr_teacher_id').options].map((o) => o.textContent);
   assert.ok(teacherOptions.some((t) => /Karim/.test(t)), `teacher select populated: ${teacherOptions}`);
+  assert.ok(document.getElementById('mgr_course_id'), 'lesson course selector uses the real course_id column');
+  assert.ok(document.getElementById('mgr_starts_at'), 'lesson schedule uses the real starts_at column');
+  assert.equal(document.getElementById('mgr_scheduled_at'), null, 'obsolete scheduled_at column is not offered');
+
+  // Exams link to courses in the live schema (there is no lesson_id column).
+  document.getElementById('mgrEntity').value = 'exams';
+  document.getElementById('mgrEntity').dispatchEvent(new document.defaultView.Event('change', { bubbles: true }));
+  await wait(400);
+  assert.ok(document.getElementById('mgr_course_id'), 'exam course selector uses course_id');
+  assert.equal(document.getElementById('mgr_lesson_id'), null, 'obsolete lesson_id field is not offered');
 
   // Enrollments show student + course names; delete is org-scoped.
   document.getElementById('mgrEntity').value = 'enrollments';
