@@ -216,26 +216,35 @@ document.addEventListener('DOMContentLoaded', function () {
       { key: 'full_name', labelKey: 'mgr.fullName', required: true },
       { key: 'phone', labelKey: 'dash.leadPhone' },
       { key: 'email', labelKey: 'auth.email', type: 'email' },
-      { key: 'level', labelKey: 'dash.leadLevel' } ] },
+      { key: 'date_of_birth', labelKey: 'mgr.dateOfBirth', type: 'date' },
+      { key: 'level', labelKey: 'dash.leadLevel' },
+      { key: 'status', labelKey: 'dash.status' },
+      { key: 'notes', labelKey: 'mgr.notes' } ] },
     teachers: { labelKey: 'dash.teachers', nameField: 'full_name', fields: [
       { key: 'full_name', labelKey: 'mgr.fullName', required: true },
-      { key: 'subject', labelKey: 'mgr.subject' },
+      { key: 'specialization', labelKey: 'mgr.subject' },
       { key: 'phone', labelKey: 'dash.leadPhone' },
-      { key: 'email', labelKey: 'auth.email', type: 'email' } ] },
+      { key: 'email', labelKey: 'auth.email', type: 'email' },
+      { key: 'status', labelKey: 'dash.status' },
+      { key: 'bio', labelKey: 'mgr.bio' } ] },
     lessons: { labelKey: 'dash.lessons', nameField: 'title', fields: [
       { key: 'title', labelKey: 'mgr.title', required: true },
-      { key: 'subject', labelKey: 'mgr.subject' },
+      { key: 'course_id', labelKey: 'dash.leadCourse', type: 'select', source: 'courses', required: true },
       { key: 'teacher_id', labelKey: 'mgr.teacher', type: 'select', source: 'teachers' },
-      { key: 'scheduled_at', labelKey: 'mgr.scheduledAt', type: 'datetime-local' } ] },
+      { key: 'starts_at', labelKey: 'mgr.scheduledAt', type: 'datetime-local' },
+      { key: 'duration_minutes', labelKey: 'mgr.durationMinutes', type: 'number' },
+      { key: 'description', labelKey: 'mgr.description' },
+      { key: 'content', labelKey: 'mgr.content' } ] },
     exams: { labelKey: 'dash.exams', nameField: 'title', fields: [
       { key: 'title', labelKey: 'mgr.title', required: true },
-      { key: 'subject', labelKey: 'mgr.subject' },
-      { key: 'lesson_id', labelKey: 'mgr.lesson', type: 'select', source: 'lessons' },
-      { key: 'exam_date', labelKey: 'mgr.examDate', type: 'date' },
-      { key: 'max_score', labelKey: 'mgr.maxScore', type: 'number' } ] },
+      { key: 'course_id', labelKey: 'dash.leadCourse', type: 'select', source: 'courses', required: true },
+      { key: 'exam_date', labelKey: 'mgr.examDate', type: 'datetime-local' },
+      { key: 'max_score', labelKey: 'mgr.maxScore', type: 'number' },
+      { key: 'description', labelKey: 'mgr.description' } ] },
     enrollments: { labelKey: 'dash.enrollments', nameField: null, fields: [
       { key: 'student_id', labelKey: 'mgr.student', type: 'select', source: 'students', required: true },
-      { key: 'course_id', labelKey: 'dash.leadCourse', type: 'select', source: 'courses' },
+      { key: 'course_id', labelKey: 'dash.leadCourse', type: 'select', source: 'courses', required: true },
+      { key: 'enrolled_at', labelKey: 'mgr.enrolledAt', type: 'date' },
       { key: 'status', labelKey: 'dash.status', type: 'select', options: [
         { value: 'active', labelKey: 'mgr.statusActive' },
         { value: 'completed', labelKey: 'mgr.statusCompleted' },
@@ -267,7 +276,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   function mgrSubtitle(row, entity) {
     if (entity === 'enrollments') return '';
-    var keys = ['subject', 'phone', 'email', 'level', 'scheduled_at', 'exam_date', 'max_score'];
+    var keys = ['specialization', 'phone', 'email', 'level', 'starts_at', 'exam_date', 'enrolled_at', 'duration_minutes', 'max_score'];
     var nameField = ENTITIES[entity] && ENTITIES[entity].nameField;
     return keys.filter(function (k) { return k !== nameField && row[k] != null && row[k] !== ''; })
       .map(function (k) { return /(_at|_date)$/.test(k) ? T.formatDate(row[k]) : String(row[k]); }).join(' · ');
@@ -399,7 +408,14 @@ document.addEventListener('DOMContentLoaded', function () {
     renderMgrForm();
     ENTITIES[entity].fields.forEach(function (f) {
       var el = T.$('mgr_' + f.key);
-      if (el && row[f.key] != null) el.value = String(row[f.key]);
+      if (el && row[f.key] != null) {
+        var value = row[f.key];
+        if (f.type === 'datetime-local' && value) {
+          var date = new Date(value);
+          if (!isNaN(date.getTime())) value = new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+        }
+        el.value = String(value);
+      }
     });
     var submit = T.$('mgrSubmitBtn');
     if (submit) submit.textContent = T.t('common.save');
