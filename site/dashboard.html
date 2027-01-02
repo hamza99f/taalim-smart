@@ -59,6 +59,7 @@
    <button type="button" class="active" data-tab="overview" id="tabOverview" data-i18n="dash.overview"></button>
    <button type="button" data-tab="courses" id="tabCourses" data-i18n="dash.courses"></button>
    <button type="button" data-tab="leads" id="tabLeads" data-i18n="dash.leads"></button>
+   <button type="button" data-tab="academic" id="tabAcademic" data-i18n="dash.academic"></button>
    <button type="button" data-tab="institution" id="tabInstitution" data-i18n="dash.institution"></button>
    <button type="button" data-tab="profile" id="tabProfileLink" data-i18n="nav.profile"></button>
   </nav>
@@ -152,6 +153,31 @@
      <th data-i18n="dash.level"></th><th data-i18n="dash.status"></th><th data-i18n="dash.date"></th><th data-i18n="dash.delete"></th>
     </tr></thead><tbody id="leadRows"></tbody></table></div>
     <div id="leadEmpty" class="empty-state hidden"><span class="ico">⌕</span><p data-i18n="common.noData"></p></div>
+   </div>
+  </section>
+
+  <section id="viewAcademic" class="dash-view hidden">
+   <div class="card" style="margin-bottom:18px"><div class="card-title"><h2 data-i18n="dash.academic"></h2></div>
+    <p class="muted" data-i18n="dash.academicDesc"></p>
+    <label for="mgrEntity" data-i18n="dash.dataType"></label>
+    <select id="mgrEntity">
+     <option value="students" data-i18n="dash.students"></option>
+     <option value="teachers" data-i18n="dash.teachers"></option>
+     <option value="lessons" data-i18n="dash.lessons"></option>
+     <option value="exams" data-i18n="dash.exams"></option>
+     <option value="enrollments" data-i18n="dash.enrollments"></option>
+    </select>
+    <form id="mgrForm" novalidate>
+     <div id="mgrFields"></div>
+     <div id="mgrMsg" class="msg hidden" role="alert"></div>
+     <div class="btn-row">
+      <button class="btn btn-primary" id="mgrSubmitBtn" type="submit" data-i18n="dash.dataAdd"></button>
+      <button class="btn btn-ghost hidden" id="mgrCancelBtn" type="button" data-i18n="common.cancel"></button>
+     </div>
+    </form>
+   </div>
+   <div class="card"><div class="card-title"><h2 id="mgrListTitle"></h2></div>
+    <div id="mgrList" class="muted"></div>
    </div>
   </section>
 

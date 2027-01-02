@@ -123,7 +123,8 @@ def main():
     require_ids("site/reset-password.html", ["resetRequestForm", "resetBtn", "newPasswordForm", "updateBtn"])
     require_ids("site/dashboard.html", ["logoutBtn", "addCourseBtn", "addLeadBtn", "copyPublicLink",
                                         "publicLink", "leadSearch", "leadStatusFilter", "leadRows", "authMsg",
-                                        "saveInstitutionBtn"])
+                                        "saveInstitutionBtn", "tabAcademic", "mgrEntity", "mgrForm",
+                                        "mgrFields", "mgrList", "mgrMsg", "mgrSubmitBtn"])
     require_ids("site/Taalim_Smart_AI_Public.html", ["leadForm", "sendBtn", "courseSelect", "formMsg"])
     require_ids("site/index.html", ["menuToggle", "mobileDrawer"])
 
@@ -152,6 +153,9 @@ def main():
         re.findall(r"\.from\(['\"]([a-z_][a-z0-9_]*)['\"]\)", client_sources)
         + re.findall(r"\.rpc\(['\"]([a-z_][a-z0-9_]*)['\"]", client_sources)
         + re.findall(r"\.invoke\(['\"]([a-z_][a-z0-9_-]*)['\"]", client_sources)
+        # The academic manager calls .from(entity) with a variable: capture its declared table list.
+        + [t for block in re.findall(r"MGR_TABLES\s*=\s*\[([^\]]+)\]", client_sources)
+           for t in re.findall(r"['\"]([a-z_][a-z0-9_]*)['\"]", block)]
     ))
     documented = (ROOT / "supabase" / "README.md").read_text(encoding="utf-8")
     migrations = ROOT / "supabase" / "migrations"
