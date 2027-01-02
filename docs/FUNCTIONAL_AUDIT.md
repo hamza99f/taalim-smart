@@ -118,3 +118,29 @@ AAB and `SHA256SUMS`). The live site and the Supabase host are unreachable from 
 (`SSL_ERROR_SYSCALL`, HTTP 000), so live-database verification remains **BLOCKED** for the owner:
 apply the migration (§6 included), deploy both Edge Functions, configure SMTP + redirect URLs, then
 run the two-account RLS check in `supabase/tests/rls_isolation.sql`.
+
+
+## Phase 9 — database-enforced read-only staff permissions (2027-01-02)
+
+A live Supabase policy inspection found that the Phase 8 UI guard was not sufficient:
+the previous `ALL` policies on organisation-scoped tables still allowed any member,
+including `staff`, to write directly through the Data API.
+
+Applied migration `20270102122444_enforce_org_admin_write_permissions` to the live
+project `joixktocuvosaophirnw` and committed the identical migration to GitHub
+(`fix/org-admin-write-permissions`, PR #14, merged to `main`).
+
+- Members retain SELECT access to their own organisation's courses, leads, students,
+  teachers, lessons, exams and enrollments.
+- INSERT, UPDATE and DELETE on those seven tables now require owner/admin membership.
+- Organisation updates also require owner/admin membership.
+- The admin predicate is in the non-exposed `private` schema; execute permission
+  for the obsolete public helper was revoked.
+- Verification: migration history includes the new version; a direct `pg_policies`
+  query confirms member SELECT and admin-only mutation policies on all seven tables.
+- Supabase security checks now report only the intentional authenticated
+  `create_organization` SECURITY DEFINER RPC (it checks `auth.uid()` and validates
+  the organisation name). Leaked-password protection remains disabled and needs
+  enabling in Supabase Auth settings.
+- A two-account live test (owner/admin versus staff) is still pending; no test users
+  or production records were created or modified for this check.
